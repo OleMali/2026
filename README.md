@@ -1,14 +1,14 @@
-<img src="./public/thumbnail.png" width="640" alt="A pixelated Christmas tree with colored balls and lights, in the snow" />
+<img src="./public/thumbnail.png" width="640" alt="Four pixelated Christmas trees side by side: foil, kilim, pixel, and geometric" />
 
 # 2026
 
-A 3D Christmas tree that turns your photos and videos into ornaments.
+Your best moments of the year uploaded as Christmas tree ornaments. Add them, move them around, give them titles, put a song on, and download or share a short video of the result.
+
+Your photos never leave your browser as there is no server, no account, and no upload.
 
 **[Open it](https://olemali.github.io/2026/)**
 
-Your best moments of the year sit in a camera roll nobody scrolls through. Hang them on a tree instead. Add them, move them around, give them titles, put a song on, and download a short video of the result.
-
-Your photos never leave your browser. There is no server, no account, and no upload.
+<img src="./docs/tree.gif" width="480" alt="The tree makes one full turn and changes its style four times" />
 
 ## Install
 
@@ -75,6 +75,7 @@ To start over, press Ctrl+A or ⌘A to select every ball, then press Delete all.
 ## Structure
 
 ```
+docs/                 Pictures for this README
 index.html            The tree
 library.html          The library
 src/
@@ -137,7 +138,7 @@ Drop the file into `src/assets/`. Icons are SVGs that use `currentColor`.
 Take a screenshot of a tree, then:
 
 ```bash
-npm run thumbnail -- path/to/tree.png
+npm run thumbnail -- foil.png kilim.png pixel.png geometric.png
 ```
 
 ## Good to know
