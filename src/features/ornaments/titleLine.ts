@@ -1,25 +1,17 @@
 import type { ScreenBall } from '@/features/tree/pickBall'
 import { stage } from '@/features/tree/stage'
-import { bandOutline, titleScale, titleTrack, type Track } from '@/features/tree/titleTrack'
+import { titleScale, titleTrack, type Track } from '@/features/tree/titleTrack'
 
 /** The title and the three dots sit on a line just outside the enlarged ball. Everything is in pixels. */
 
-export const BAND = 30
+export const BAND = 26
 const GAP = 8
 const PADDING = 4
 const DOTS = 32
-/** Of the band, on shapes with corners. On a round ball its ends are round. */
-const CORNER = 4
 
 /** The middle of the band. */
 export const trackOf = ({ radius }: ScreenBall) =>
   titleTrack(stage.titleLayout, stage.outline.length, radius, GAP + BAND / 2, BAND)
-
-/** The shape behind the title. `origin` moves it right and down. */
-export const bandPath = (track: Track, from: number, to: number, origin = 0) =>
-  `M${bandOutline(track, from, to, BAND, stage.titleLayout === 'sides' ? CORNER : BAND / 2)
-    .map(({ x, y }) => `${(x + origin).toFixed(2)} ${(y + origin).toFixed(2)}`)
-    .join('L')}Z`
 
 /** Drawn as short straight lines, too short to see. */
 export function trackPath({ at }: Track, from: number, to: number, out = 0) {
@@ -33,7 +25,7 @@ export function trackPath({ at }: Track, from: number, to: number, out = 0) {
 
 /** Centers the title under the ball. The dots follow it. `length` is the title at full size. */
 export function layoutTitle(length: number, track: Track) {
-  const end = PADDING + BAND / 2 // Room for the round ends of the band.
+  const end = PADDING + BAND / 2 // The area you can press goes a little past the title.
   const beside = end + GAP + DOTS
   const scale = titleScale(length, track, beside)
   const half = (length * scale) / 2

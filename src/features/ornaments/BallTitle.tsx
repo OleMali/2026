@@ -4,12 +4,12 @@ import { stage } from '@/features/tree/stage'
 import styles from './BallTitle.module.css'
 import type { Media } from './slots'
 import { useOrnaments } from './store'
-import { BAND, bandPath, layoutTitle, trackOf, trackPath } from './titleLine'
+import { BAND, layoutTitle, trackOf, trackPath } from './titleLine'
 import { TitleRows } from './TitleRows'
 import { useBallFrame } from './useBallFrame'
 import { MAX_LENGTH, useTitle } from './useTitle'
 
-const FONT_SIZE = 16
+const FONT_SIZE = 14
 
 /** The title of the enlarged photo. The tree style decides how it runs. */
 export function BallTitle({ layout }: { layout: TitleLayout }) {
@@ -29,7 +29,6 @@ function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
   const pathId = `title-${useId().replace(/[^\w-]/g, '')}`
   const svg = useRef<SVGSVGElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const glass = useRef<HTMLDivElement>(null)
   const band = useRef<SVGPathElement>(null)
   const selected = useRef<SVGPathElement>(null)
   const line = useRef<SVGPathElement>(null)
@@ -50,12 +49,7 @@ function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
 
     svg.current!.style.transform = `translate(${ball.x}px, ${ball.y}px)`
     input.current!.style.transform = `translate(${ball.x}px, ${ball.y + track.at(0).y - BAND / 2}px)`
-    band.current!.setAttribute('d', bandPath(track, bandFrom, bandTo))
-    const reach = track.at(0).y + BAND * 2 // Far enough for the band on every side.
-    const pane = glass.current!.style
-    pane.width = pane.height = `${reach * 2}px`
-    pane.transform = `translate(${ball.x - reach}px, ${ball.y - reach}px)`
-    pane.clipPath = `path('${bandPath(track, bandFrom, bandTo, reach)}')`
+    band.current!.setAttribute('d', trackPath(track, bandFrom, bandTo))
 
     // Letters stand on the line, so it runs a little lower than the middle of the band, which makes it longer.
     // The path goes past the last letter, or rounding could cut it off.
@@ -66,7 +60,7 @@ function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
     const [from, to] = [Math.min(selectionStart ?? 0, title.length), Math.min(selectionEnd ?? 0, title.length)]
     selected.current!.setAttribute('d', focused && from < to ? trackPath(track, along(from), along(to)) : '')
     const at = along(selectionDirection === 'backward' ? from : to)
-    const [top, bottom] = [track.at(at, -9), track.at(at, 9)]
+    const [top, bottom] = [track.at(at, -8), track.at(at, 8)]
     Object.entries({ x1: top.x, y1: top.y, x2: bottom.x, y2: bottom.y }).forEach(([name, value]) =>
       cursor.current!.setAttribute(name, String(value)),
     )
@@ -110,7 +104,6 @@ function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
           if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur()
         }}
       />
-      <div ref={glass} aria-hidden className={styles.glass} />
       <svg
         ref={svg}
         aria-hidden
@@ -121,7 +114,7 @@ function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
         <defs>
           <path ref={line} id={pathId} />
         </defs>
-        <path ref={band} className={styles.band} />
+        <path ref={band} className={styles.band} strokeWidth={BAND} />
         <path ref={selected} className={styles.selected} strokeWidth={BAND - 8} />
         <text ref={ruler} className={styles.ruler}>
           {title}

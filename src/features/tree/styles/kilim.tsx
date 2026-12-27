@@ -45,8 +45,6 @@ const STEP = (TREE.height - TREE.base) / TIERS
 const OVERLAP = 0.12
 const FRINGE = 0.11
 const BRIGHTNESS = 0.7
-/** The tree is darker than its balls. */
-const TREE_BRIGHTNESS = 0.34
 
 /** Three layers of felt, the smallest in front. The same from behind. */
 const FELT = [
@@ -82,7 +80,7 @@ function Tree() {
             <mesh position-y={bottom + tall / 2}>
               <cylinderGeometry args={[upper, lower, tall, 96]} />
               <PatternMaterial
-                brightness={TREE_BRIGHTNESS}
+                brightness={BRIGHTNESS}
                 attach="material-0"
                 map={drawnTexture('kilim', draw, { width, height, repeat: [repeat, 1] })}
               />
@@ -93,7 +91,6 @@ function Tree() {
               <cylinderGeometry args={[lower, lower + 0.02, FRINGE, 96, 1, true]} />
               <meshStandardMaterial
                 map={drawnTexture('kilim-fringe', fringe(color('cream')), { repeat: [Math.round(lower * 8), 1] })}
-                color={[0.48, 0.48, 0.48]}
                 alphaTest={0.4}
                 side={DoubleSide}
                 roughness={0.9}
@@ -103,7 +100,7 @@ function Tree() {
         )
       })}
       <Star />
-      <Trunk brightness={0.48} />
+      <Trunk />
     </>
   )
 }

@@ -7,9 +7,14 @@
   width: max-content;
   min-width: 2rem;
   border-radius: 4px;
-  color: var(--fg);
+  transform-origin: 0 0;
+  color: var(--title-fg);
   font: var(--weight-regular) 1rem / 1.25 var(--font-title);
   text-align: center;
+  /* The same soft glow as on the tree: see drawTitle.ts. */
+  text-shadow:
+    0 0 8px var(--title-glow),
+    0 0 8px var(--title-glow);
   transition: opacity var(--duration-popover) var(--ease-out);
 }
 
@@ -17,15 +22,6 @@
   .title {
     opacity: 0;
   }
-}
-
-/* A layer of its own, or its light would wash over the letters. */
-.glass {
-  --glass-bg: color-mix(in srgb, var(--surface) 60%, transparent); /* Titles must stay readable on a bright tree. */
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
 }
 
 /* Both lie on top of each other and wrap the same way. */
@@ -54,7 +50,14 @@
   color: inherit;
   font: inherit;
   text-align: inherit;
+  text-shadow: inherit; /* Browsers take it away from fields. */
   resize: none;
+}
+
+/* Without a background, the browser's own marking would be hard to see. */
+.input::selection {
+  background: color-mix(in srgb, var(--title-glow) 75%, transparent);
+  color: var(--title-fg);
 }
 
 /* Pulses while the title is empty: "type here", without words. */
@@ -65,7 +68,7 @@
   width: 2px;
   height: 1.125rem;
   border-radius: 1px;
-  background: var(--fg);
+  background: var(--title-fg);
   content: '';
   pointer-events: none;
   translate: -50% -50%;

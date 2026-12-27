@@ -158,7 +158,9 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
           <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
         </mesh>
       </group>
-      <group ref={label}>{media?.title?.trim() && <HangingTitle title={media.title.trim()} treeStyle={treeStyle} />}</group>
+      <group ref={label}>
+        {media?.title?.trim() && <HangingTitle title={media.title.trim()} treeStyle={treeStyle} size={size} />}
+      </group>
     </group>
   )
 }

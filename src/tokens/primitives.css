@@ -13,7 +13,7 @@
   --color-gray-1000: #0d0d0d;
 
   --color-pixel-black: #0b0b0c;
-  --color-pixel-page: #0a0a0b; /* Black, 10% darker. */
+  --color-pixel-page: #441306; /* Tailwind orange 950. */
   --color-pixel-orange: #de4f11;
   --color-pixel-blue: #2171cf;
   --color-pixel-sky: #2284ff; /* The blue as it looks on the lit tree. */
@@ -63,7 +63,7 @@
   --space-12: 3rem;
 
   --font-sans: system-ui, sans-serif;
-  --font-title: 'KyivType Sans', system-ui, sans-serif;
+  --font-title: 'Inter Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
   --text-sm: 0.875rem;
   --text-md: 1rem;

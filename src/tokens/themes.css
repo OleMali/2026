@@ -1,10 +1,12 @@
-/* One block per tree style. Choosing a tree sets data-theme on <html>, and the page follows. The toolbar is always foil. */
+/* One block per tree style. Choosing a tree sets data-theme on <html>, and the page follows. The toolbar and the window for photos are always foil. */
 [data-theme='pixel'] {
   color-scheme: dark;
   --bg: var(--color-pixel-page);
   --surface: var(--color-pixel-page);
   --border: var(--color-pixel-gray);
   --fg: var(--color-pixel-white);
+  --title-fg: rgb(255 255 255);
+  --title-glow: var(--surface);
   --fg-muted: rgb(242 242 242 / 0.7);
   --action-bg: var(--color-pixel-sky);
   --action-fg: var(--color-pixel-black);
@@ -27,6 +29,8 @@
   --surface: var(--color-geo-page);
   --border: var(--color-geo-lilac);
   --fg: var(--color-geo-lime);
+  --title-fg: rgb(255 255 255);
+  --title-glow: var(--surface);
   --fg-muted: var(--color-geo-lilac);
   --action-bg: var(--color-geo-lime);
   --action-fg: var(--color-geo-olive);
@@ -49,11 +53,13 @@
   --surface: var(--color-foil-night);
   --border: var(--color-foil-violet);
   --fg: rgb(255 255 255);
+  --title-fg: var(--color-foil-black);
+  --title-glow: rgb(255 255 255);
   --fg-muted: var(--color-foil-mist);
   --action-bg: rgb(255 255 255);
   --action-fg: var(--color-foil-ink);
   --selected-bg: rgb(255 255 255 / 0.2);
-  --glass-bg: rgb(255 255 255 / 0.1);
+  --glass-bg: transparent; /* Clear glass: only the blur and the light edges. */
   --glass-edge: rgb(255 255 255 / 0.4);
   --glass-shadow: rgb(0 0 0 / 0.35);
   --scene-trunk: var(--color-foil-violet);
@@ -71,6 +77,8 @@
   --surface: var(--color-kilim-slate);
   --border: var(--color-kilim-sage);
   --fg: var(--color-kilim-cream);
+  --title-fg: rgb(255 255 255);
+  --title-glow: var(--color-kilim-dark);
   --fg-muted: rgb(236 224 200 / 0.75);
   --action-bg: var(--color-kilim-yellow);
   --action-fg: var(--color-kilim-dark);

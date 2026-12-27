@@ -1,53 +1,88 @@
-import { useEffect, useState } from 'react'
-import { CanvasTexture } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { useEffect, useRef, useState } from 'react'
+import { CanvasTexture, type Group, MathUtils, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import { readToken } from '@/tokens/readToken'
-import { drawTitle, TITLE_AREA } from './drawTitle'
+import { drawTitle, titleArea } from './drawTitle'
 import { BALL_RADIUS } from './envelope'
+import { stage } from './stage'
 import type { TreeStyle } from './styles'
-import { TitleGlass } from './TitleGlass'
-import { BEHIND_GLASS } from './useBackdrop'
 
+/** Pixels, the same on every ball. The title of the enlarged ball has this size too. */
+const FONT_SIZE = 14
+/** In ball radii. On phones and full trees the balls are small, and so are all their titles, or they wouldn't fit. */
+const BIGGEST = 0.3
 /** Texture pixels per ball radius. Sharp on a big screen, and still small enough for 50 balls. */
 const DETAIL = 170
 /** Toward the viewer. The tree gets wider below a ball and would cut into its title. */
 const FORWARD = 0.2
-const HEIGHT = TITLE_AREA.up + TITLE_AREA.down
+
+const point = new Vector3()
+
+interface HangingTitleProps {
+  title: string
+  treeStyle: TreeStyle
+  /** 1 is a ball of BALL_RADIUS. */
+  size: number
+}
 
 /** The title under a ball on the tree. Part of the scene, so balls in front cover it and the video shows it. */
-export function HangingTitle({ title, treeStyle }: { title: string; treeStyle: TreeStyle }) {
-  const [texture, setTexture] = useState<CanvasTexture | null>(null)
+export function HangingTitle({ title, treeStyle, size }: HangingTitleProps) {
+  const group = useRef<Group>(null)
+  /** What the picture was drawn for: the letter size in the middle of the tree, and how much further away the ball was. */
+  const [drawn, setDrawn] = useState<{ middle: number; away: number } | null>(null)
+  const [picture, setPicture] = useState<{ texture: CanvasTexture; area: ReturnType<typeof titleArea> } | null>(null)
+  const font = drawn && drawn.middle * drawn.away
+
+  useFrame(({ camera, size: screen }) => {
+    const { fov, position } = camera as PerspectiveCamera
+    const away = (position.z - group.current!.getWorldPosition(point).z) / position.z
+    const pixelsPerWorld = screen.height / (2 * Math.tan(MathUtils.degToRad(fov / 2)) * position.z)
+    const middle = Math.min(BIGGEST, FONT_SIZE / (BALL_RADIUS * size * pixelsPerWorld))
+    // A video has its own size. There, the titles keep the proportions they have on the page.
+    if (!drawn || (!stage.frame && Math.abs(middle / drawn.middle - 1) > 0.02)) setDrawn({ middle, away })
+    // Things further away look smaller. Letters don't, also while the tree turns.
+    else group.current!.scale.setScalar(away / drawn.away)
+  })
 
   useEffect(() => {
+    if (!font) return
     let cancelled = false
-    let next: CanvasTexture | undefined
-    const font = readToken('--font-title')
+    let texture: CanvasTexture | undefined
+    const look = { font: readToken('--font-title'), color: readToken('--title-fg'), glow: readToken('--title-glow') }
     const draw = () => {
       if (cancelled) return
+      const area = titleArea(treeStyle.titleLayout, font)
       const canvas = document.createElement('canvas')
-      canvas.width = TITLE_AREA.width * DETAIL
-      canvas.height = HEIGHT * DETAIL
+      canvas.width = area.width * DETAIL
+      canvas.height = (area.up + area.down) * DETAIL
       const context = canvas.getContext('2d')!
-      context.fillRect(0, 0, canvas.width, canvas.height)
       context.scale(DETAIL, DETAIL)
-      context.translate(TITLE_AREA.width / 2, TITLE_AREA.up)
-      drawTitle(context, title, treeStyle.titleLayout, treeStyle.outline, font)
-      next = new CanvasTexture(canvas)
-      next.anisotropy = 8
-      setTexture(next)
+      context.translate(area.width / 2, area.up)
+      drawTitle(context, title, treeStyle.titleLayout, treeStyle.outline, font, look)
+      texture = new CanvasTexture(canvas)
+      texture.colorSpace = SRGBColorSpace
+      texture.anisotropy = 8
+      setPicture({ texture, area })
     }
     // A canvas doesn't wait for fonts. Without the font, a fallback is better than nothing.
-    document.fonts.load(`16px ${font}`, title).then(draw, draw)
+    document.fonts.load(`16px ${look.font}`, title).then(draw, draw)
     return () => {
       cancelled = true
-      next?.dispose()
+      texture?.dispose()
     }
-  }, [title, treeStyle])
+  }, [title, treeStyle, font])
 
-  if (!texture) return null
   return (
-    <mesh position={[0, ((TITLE_AREA.up - TITLE_AREA.down) / 2) * BALL_RADIUS, FORWARD]} userData={BEHIND_GLASS}>
-      <planeGeometry args={[TITLE_AREA.width * BALL_RADIUS, HEIGHT * BALL_RADIUS]} />
-      <TitleGlass title={texture} />
-    </mesh>
+    <group ref={group}>
+      {picture && (
+        <mesh
+          position={[0, ((picture.area.up - picture.area.down) / 2) * BALL_RADIUS, FORWARD]}
+          scale={[picture.area.width * BALL_RADIUS, (picture.area.up + picture.area.down) * BALL_RADIUS, 1]}
+        >
+          <planeGeometry />
+          <meshBasicMaterial map={picture.texture} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
+    </group>
   )
 }

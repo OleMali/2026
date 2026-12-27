@@ -20,11 +20,14 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--radius-md);
-  background: var(--surface);
   color: var(--fg);
   transition:
     transform var(--duration-popover) var(--ease-out),
     opacity var(--duration-popover) var(--ease-out);
+}
+
+.solid {
+  background: var(--surface);
 }
 
 .backdrop[data-starting-style],

@@ -70,8 +70,6 @@
 }
 
 .toolbar {
-  /* Foil's page is black. This looks the same on the lighter pages of other trees. */
-  --glass-bg: rgb(28 28 28 / 0.85);
   position: relative;
   z-index: 1;
   display: flex;

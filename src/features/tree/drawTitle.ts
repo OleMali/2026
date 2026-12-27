@@ -1,113 +1,114 @@
 import type { TitleLayout } from './ballPose'
 import type { Outline } from './styles/outlines'
-import { bandOutline, titleScale, titleTrack } from './titleTrack'
+import { titleTrack } from './titleTrack'
 
 /*
  * The title under a hanging ball. Every length is in ball radii, from the middle of the ball.
  * It runs the same way as the title of the enlarged ball: see ornaments/BallTitle.tsx.
  */
 
-/** The part of the space around a ball that the picture covers. `up` and `down` are from the middle of the ball. */
-export const TITLE_AREA = { width: 3.5, up: 1.7, down: 2.4 } as const
-
-const FONT = 0.36
-const SMALLEST = 0.2
 const LINE = 1.25
 const GAP = 0.1
 const PADDING = 0.14
-/** Of the band, except on a round ball. Looks the same as the 4 pixels of the enlarged title. */
-const CORNER = 0.07
-/** How far the edge of the glass rises inward, and in how many steps. */
-const BEVEL = 0.12
-const STEPS = 12
+/** A soft glow around the letters, in letter sizes. Without a background, it keeps them readable on the tree and the page. */
+const GLOW = 0.57
+const GLOW_LAYERS = 2
+/** How wide rows are: as three radii, or this many letter sizes on a small ball. */
+const ROW = 9
+const MOST_ROWS = 5
 
-type Measure = (text: string, size: number) => number
+const rowWidth = (font: number) => Math.max(3, ROW * font)
 
-/** Breaks a title into rows, with the biggest letters that fit. */
-export function fitRows(title: string, measure: Measure, width: number, most: number) {
-  const words = title.split(/\s+/).filter(Boolean)
-  for (let size = FONT; ; size *= 0.92) {
-    const rows: string[] = []
-    for (const word of words) {
-      const longer = rows.length ? `${rows.at(-1)} ${word}` : word
-      if (rows.length && measure(longer, size) <= width) rows[rows.length - 1] = longer
-      else rows.push(word)
-    }
-    const fits = rows.length <= most && rows.every((row) => measure(row, size) <= width)
-    if (fits || size < SMALLEST) return { rows: rows.slice(0, most), size }
-  }
+/** The part of the space around a ball that the picture covers. `up` and `down` are from the middle of the ball. */
+export function titleArea(layout: TitleLayout, font: number) {
+  const glow = GLOW * font
+  if (layout === 'rows')
+    return { width: rowWidth(font) + 2 * glow, up: 0, down: 1 + GAP + PADDING + MOST_ROWS * font * LINE + glow }
+  const reach = 1 + GAP + PADDING + font * LINE + glow
+  return { width: 2 * reach, up: reach, down: reach }
 }
 
-/**
- * Draws the shapes that TitleGlass.tsx turns into glass: letters in red, the rise of the edge in green, the band in blue.
- * `context` is black, has its origin in the middle of the ball, and one unit is the ball's radius.
- */
+export interface TitleLook {
+  font: string
+  color: string
+  glow: string
+}
+
+/** Breaks a title into rows. A word too long for a row goes on in the next one. */
+export function wrapRows(title: string, measure: (text: string) => number, width: number) {
+  const rows: string[] = []
+  for (const word of title.split(/\s+/).filter(Boolean)) {
+    const longer = rows.length ? `${rows.at(-1)} ${word}` : word
+    if (rows.length && measure(longer) <= width) {
+      rows[rows.length - 1] = longer
+      continue
+    }
+    rows.push('')
+    for (const letter of word) {
+      if (rows.at(-1) && measure(rows.at(-1) + letter) > width) rows.push('')
+      rows[rows.length - 1] += letter
+    }
+  }
+  return rows
+}
+
+/** `context` has its origin in the middle of the ball, and one unit is the ball's radius. */
 export function drawTitle(
   context: CanvasRenderingContext2D,
   title: string,
   layout: TitleLayout,
   outline: Outline,
-  font: string,
+  /** The size of the letters. */
+  size: number,
+  look: TitleLook,
 ) {
   // Browsers round tiny font sizes, so letters are set at 100 times their size and scaled down.
-  context.font = `100px ${font}`
+  context.font = `100px ${look.font}`
   context.textBaseline = 'alphabetic'
   context.textAlign = 'center'
-  const measure: Measure = (text, size) => (context.measureText(text).width * size) / 100
-  const write = (text: string, x: number, y: number, size: number, width?: number) => {
+  const measure = (text: string) => (context.measureText(text).width * size) / 100
+  const write = (text: string, x: number, y: number) => {
     context.save()
-    context.globalCompositeOperation = 'lighter'
     context.translate(x, y)
     context.scale(size / 100, size / 100)
-    context.fillStyle = '#f00'
-    context.fillText(text, 0, 0, width && (width / size) * 100)
+    context.fillText(text, 0, 0)
     context.restore()
   }
-  /** `shape` adds the band to the path, made smaller by `inset` on every side. */
-  const fillBand = (shape: (inset: number) => void) => {
-    for (let i = 0; i <= STEPS; i++) {
-      context.fillStyle = `rgb(0 ${Math.round((255 * i) / STEPS)} 255)`
-      context.beginPath()
-      shape((BEVEL * i) / STEPS)
-      context.fill()
-    }
+  context.fillStyle = look.color
+  /** The glow first, or the glow of one letter would fall on the letter before it. */
+  const withGlow = (writeAll: () => void) => {
+    context.shadowColor = look.glow
+    context.shadowBlur = GLOW * size * context.getTransform().a // Shadows ignore the scale of the canvas.
+    for (let i = 0; i < GLOW_LAYERS; i++) writeAll()
+    context.shadowColor = 'transparent'
+    writeAll()
   }
 
   if (layout !== 'rows') {
-    const band = FONT * LINE + PADDING / 2
+    const band = size * LINE + PADDING / 2
     const track = titleTrack(layout, outline.length, 1, GAP + band / 2, band)
-    const size = FONT * titleScale(measure(title, FONT), track, band)
-    const half = measure(title, size) / 2
-    const end = half + band / 2
-    const corner = layout === 'sides' ? CORNER : band / 2
-    fillBand((inset) => {
-      const points = bandOutline(track, inset - end, end - inset, band - inset * 2, Math.max(0, corner - inset))
-      points.forEach(({ x, y }) => context.lineTo(x, y))
-    })
-    const letters = [...title]
-    letters.forEach((letter, i) => {
-      const end = measure(letters.slice(0, i + 1).join(''), size)
-      const { x, y, heading } = track.at(end - measure(letter, size) / 2 - half, size * 0.35)
-      context.save()
-      context.translate(x, y)
-      context.rotate(-heading)
-      write(letter, 0, 0, size)
-      context.restore()
-    })
+    let letters = [...title]
+    while (letters.length > 1 && measure(letters.join('')) > 2 * track.farthest) letters = [...letters.slice(0, -2), '…']
+    const half = measure(letters.join('')) / 2
+    withGlow(() =>
+      letters.forEach((letter, i) => {
+        const end = measure(letters.slice(0, i + 1).join(''))
+        const { x, y, heading } = track.at(end - measure(letter) / 2 - half, size * 0.35)
+        context.save()
+        context.translate(x, y)
+        context.rotate(-heading)
+        write(letter, 0, 0)
+        context.restore()
+      }),
+    )
     return
   }
 
   const lowest = Math.min(...outline.map((point) => point[1]))
-  const room = 3
-  const { rows, size } = fitRows(title, measure, room - PADDING * 2, 2)
-  const width = Math.min(room, Math.max(...rows.map((row) => measure(row, size))) + PADDING * 2)
-  const height = rows.length * size * LINE + PADDING
+  const rows = wrapRows(title, measure, rowWidth(size)).slice(0, MOST_ROWS)
 
   context.save()
-  context.translate(-width / 2, -lowest + GAP)
-  fillBand((inset) =>
-    context.roundRect(inset, inset, width - inset * 2, height - inset * 2, Math.max(0, CORNER - inset)),
-  )
-  rows.forEach((row, i) => write(row, width / 2, PADDING / 2 + (i + 0.76) * size * LINE, size, width - PADDING * 2))
+  context.translate(0, -lowest + GAP)
+  withGlow(() => rows.forEach((row, i) => write(row, 0, PADDING / 2 + (i + 0.76) * size * LINE)))
   context.restore()
 }

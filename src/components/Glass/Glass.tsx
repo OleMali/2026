@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useId, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps } from 'react'
 import { displacementMap } from './displacementMap'
 import styles from './Glass.module.css'
 
@@ -11,8 +11,9 @@ const canRefract = typeof navigator !== 'undefined' && 'userAgentData' in naviga
  * Liquid glass. The backdrop bends at the edges in Chromium
  * and falls back to frosted blur everywhere else.
  */
-export function Glass({ className, style, children, ...props }: ComponentProps<'div'>) {
+export function Glass({ ref: outerRef, className, style, children, ...props }: ComponentProps<'div'>) {
   const ref = useRef<HTMLDivElement>(null)
+  useImperativeHandle(outerRef, () => ref.current!)
   const id = `glass-${useId().replace(/[^\w-]/g, '')}`
   const [size, setSize] = useState<{ width: number; height: number; radius: number }>()
 

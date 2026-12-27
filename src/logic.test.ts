@@ -21,8 +21,8 @@ import { ballLayout, ballRadius } from '@/features/tree/ballLayout'
 import { clipLayout } from '@/features/tree/clipLayout'
 import { serrated } from '@/features/tree/styles/outlines'
 import { BOUNDS, radiusAt } from '@/features/tree/envelope'
-import { fitRows } from '@/features/tree/drawTitle'
-import { titleTrack } from '@/features/tree/titleTrack'
+import { wrapRows } from '@/features/tree/drawTitle'
+import { CLOSER, titleTrack } from '@/features/tree/titleTrack'
 import { fitCamera, FOV } from '@/features/tree/fitCamera'
 import { pickBall } from '@/features/tree/pickBall'
 import { parseTokens } from '@/tokens/parseTokens'
@@ -136,10 +136,10 @@ describe('titleTrack', () => {
     expect(track.at(80).heading).toBeCloseTo(Math.PI / 6)
     expect(track.at(-80).heading).toBeCloseTo(-Math.PI / 6)
     expect(track.at(0).heading).toBe(0)
-    expect(track.at(0).y - 15).toBeGreaterThan(100)
-    // 23 from the straight side, which is 100 * cos(30°) from the middle.
+    expect(track.at(0).y - 8).toBeGreaterThan(100) // Half a letter is about 8.
+    // As far from the straight side as asked, but closer by a part of the band. The side is at 100 * cos(30°).
     const { x, y } = track.at(80)
-    expect(x * Math.sin(Math.PI / 6) + y * Math.cos(Math.PI / 6)).toBeCloseTo(100 * Math.cos(Math.PI / 6) + 23)
+    expect(x * Math.sin(Math.PI / 6) + y * Math.cos(Math.PI / 6)).toBeCloseTo(100 * Math.cos(Math.PI / 6) + 23 - 30 * CLOSER)
   })
   it('has no jumps', () => {
     for (const radius of [30, 100]) {
@@ -162,18 +162,14 @@ describe('shareLinks', () => {
   })
 })
 
-describe('fitRows', () => {
-  const measure = (text: string, size: number) => text.length * size * 0.5
+describe('wrapRows', () => {
+  const measure = (text: string) => text.length
 
-  it('keeps short titles big and on one row', () => {
-    const { rows, size } = fitRows('Lisbon', measure, 2.7, 2)
-    expect(rows).toEqual(['Lisbon'])
-    expect(size).toBeCloseTo(0.36)
-  })
-  it('wraps long titles and never loses a word', () => {
-    const { rows } = fitRows('A very long title for this photo', measure, 2.7, 2)
-    expect(rows).toHaveLength(2)
-    expect(rows.join(' ')).toBe('A very long title for this photo')
+  it('keeps short titles on one row', () => expect(wrapRows('Lisbon', measure, 20)).toEqual(['Lisbon']))
+  it('wraps long titles and never loses a letter', () => {
+    const rows = wrapRows('A very long title for this photo', measure, 18)
+    expect(rows).toEqual(['A very long title', 'for this photo'])
+    expect(wrapRows('Donaudampfschiff', measure, 6)).toEqual(['Donaud', 'ampfsc', 'hiff'])
   })
 })
 

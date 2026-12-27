@@ -17,54 +17,30 @@
   }
 }
 
-/* An SVG can't blur what is behind it. This can, cut to the shape of the band. */
-.glass {
-  position: fixed;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  background: color-mix(in srgb, var(--surface) 60%, transparent); /* Titles must stay readable on a bright tree. */
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  pointer-events: none;
-  transition: opacity var(--duration-popover) var(--ease-out);
-}
-
-@starting-style {
-  .glass {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass {
-    background: var(--surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
 .title text {
-  fill: var(--fg);
+  fill: var(--title-fg);
   font-family: var(--font-title);
   white-space: pre;
+  /* The same soft glow as on the tree: see drawTitle.ts. */
+  filter: drop-shadow(0 0 4px var(--title-glow));
 }
 
+/* Not visible, but it can be pressed. */
 .band {
-  fill: transparent;
-  stroke: rgb(from var(--glass-edge) r g b / 0.3);
-  pointer-events: fill;
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
   cursor: text;
 }
 
 .selected {
   fill: none;
-  stroke: var(--selected-bg);
+  stroke: color-mix(in srgb, var(--title-glow) 75%, transparent);
 }
 
 /* Measures the title at full size. */
 .title .ruler {
-  font-size: 16px;
+  font-size: 14px;
   visibility: hidden;
 }
 
@@ -75,7 +51,7 @@
   top: 0;
   left: -1px;
   width: 2px;
-  height: 1.875rem;
+  height: 1.625rem;
   padding: 0;
   border: 0;
   opacity: 0;
@@ -84,7 +60,7 @@
 
 /* Pulses while the title is empty: "type here", without words. */
 .cursor {
-  stroke: var(--fg);
+  stroke: var(--title-fg);
   stroke-width: 2;
   stroke-linecap: round;
   animation: pulse 1.6s ease-in-out infinite alternate;

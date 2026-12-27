@@ -32,7 +32,7 @@ npm run dev
 ### Play with the balls
 
 - **Open a ball.** Click or tap it. It grows, comes forward, and turns a little. Click elsewhere or press Escape to put it back.
-- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the hexagon in Geometric: down one side and up the next. It stays visible under the ball on the tree.
+- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the hexagon in Geometric: down one side and up the next. It stays visible under the ball on the tree. The letters are the same size on every ball, so a very long title can end in “…” there.
 - **Spin it.** Open it, then drag it left or right. The picture is on both sides, and the ball always comes to rest facing you.
 - **Hang it somewhere else.** Without opening it, drag a ball anywhere on the tree. It stays where you let go, in front of any ball already there. Hold it past the side and the tree turns, so you can reach the back.
 
@@ -160,7 +160,7 @@ npm run thumbnail -- path/to/tree.png
 
 ## Built with
 
-[React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Base UI](https://base-ui.com), [Zustand](https://zustand.docs.pmnd.rs), [Mediabunny](https://mediabunny.dev), and [Vite](https://vite.dev). Icons are from [Phosphor](https://phosphoricons.com), bold weight (MIT). Titles are set in KyivType Sans by Dmitry Rastvortsev (free to use, not to modify).
+[React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Base UI](https://base-ui.com), [Zustand](https://zustand.docs.pmnd.rs), [Mediabunny](https://mediabunny.dev), and [Vite](https://vite.dev). Icons are from [Phosphor](https://phosphoricons.com), bold weight (MIT). Titles are set in [Inter](https://rsms.me/inter/) (OFL).
 
 ## License
 

@@ -11,15 +11,12 @@ type Piece = { radius: number; angle: number } | { length: number }
 export interface Track {
   /** A place on the line. `out` moves away from the ball. `heading` is how far the line has turned upward there. */
   at: (along: number, out?: number) => { x: number; y: number; heading: number }
-  /** How far a title may go to each side before its letters get smaller. */
-  snug: number
-  /** How far it may go at all. */
+  /** How far a title may go to each side. */
   farthest: number
 }
 
-function createTrack(bottom: number, pieces: Piece[], snug: number, farthest: number): Track {
+function createTrack(bottom: number, pieces: Piece[], farthest: number): Track {
   return {
-    snug,
     farthest,
     at: (along, out = 0) => {
       let [x, y, heading, left] = [0, bottom, 0, Math.abs(along)]
@@ -48,10 +45,10 @@ function createTrack(bottom: number, pieces: Piece[], snug: number, farthest: nu
 /** A circle. A long title goes all the way around, up to the cap the ball hangs from. */
 function roundTrack(radius: number) {
   const farthest = Math.PI * 0.86 * radius
-  return createTrack(radius, [{ radius, angle: Math.PI }], farthest, farthest)
+  return createTrack(radius, [{ radius, angle: Math.PI }], farthest)
 }
 
-/** Down one side of a shape with equal sides and up the next. Its corners are rounded, or the letters there would collide. */
+/** Down one side of a shape with equal sides and up the next. A long title turns the corner after that. Its corners are rounded, or the letters there would collide. */
 function sidesTrack(corners: number, radius: number, gap: number, bend: number) {
   const turn = (Math.PI * 2) / corners
   const half = Math.tan(turn / 2)
@@ -61,39 +58,16 @@ function sidesTrack(corners: number, radius: number, gap: number, bend: number) 
   const length = side + 2 * (gap - round) * half
   const bottom = radius + (gap - round) / Math.cos(turn / 2) + round
   const pieces = [{ radius: round, angle: turn / 2 }, { length }, { radius: round, angle: turn }, { length }]
-  const snug = (round * turn) / 2 + length
-  return createTrack(bottom, pieces, snug, snug + round * turn + length / 2)
+  return createTrack(bottom, pieces, 1.5 * round * turn + 2 * length)
 }
+
+/** Along straight sides, letters look further away than around a circle. This part of the band moves them closer. */
+export const CLOSER = 0.25
 
 /** `gap` is from the ball to the line, `band` the height of the title. */
 export const titleTrack = (layout: TitleLayout, corners: number, radius: number, gap: number, band: number) =>
-  layout === 'sides' ? sidesTrack(corners, radius, gap, band * 1.15) : roundTrack(radius + gap)
+  layout === 'sides' ? sidesTrack(corners, radius, gap - band * CLOSER, band * 1.15) : roundTrack(radius + gap)
 
-/** The outline of the band behind a title. It bends with the track, and `corner` rounds its four corners. */
-export function bandOutline({ at }: Track, from: number, to: number, height: number, corner: number) {
-  const [middle, half, inner] = [(from + to) / 2, (to - from) / 2 - corner, height / 2 - corner]
-  const steps = (count: number) => Array.from({ length: count + 1 }, (_, i) => i / count)
-  const edge = steps(60).map((t) => ({ along: half * (2 * t - 1), out: height / 2 }))
-  const turn = steps(8).map((t) => ({
-    along: half + corner * Math.sin((t * Math.PI) / 2),
-    out: inner + corner * Math.cos((t * Math.PI) / 2),
-  }))
-  // Along the outside, around the right end, back along the inside, around the left end.
-  const right = turn.map(({ along, out }) => ({ along, out: -out })).reverse()
-  const back = edge.map(({ along, out }) => ({ along: -along, out: -out }))
-  const left = [
-    ...turn.map(({ along, out }) => ({ along: -along, out: -out })),
-    ...turn.map(({ along, out }) => ({ along: -along, out })).reverse(),
-  ]
-  return [...edge, ...turn, ...right, ...back, ...left].map(({ along, out }) => at(middle + along, out))
-}
-
-/** Smaller letters are fine up to a point. After that, the title goes further around the ball. */
-const STILL_EASY = 0.8
-
-/** 1 is full size. `beside` is the room needed after the title. */
-export function titleScale(length: number, { snug, farthest }: Track, beside: number) {
-  if (length === 0) return 1
-  const fit = (limit: number) => (2 * (limit - beside)) / length
-  return Math.min(1, fit(farthest), Math.max(STILL_EASY, fit(snug)))
-}
+/** 1 is full size. Letters get smaller only when a title has nowhere left to go. `beside` is the room needed after it. */
+export const titleScale = (length: number, { farthest }: Track, beside: number) =>
+  length === 0 ? 1 : Math.min(1, (2 * (farthest - beside)) / length)

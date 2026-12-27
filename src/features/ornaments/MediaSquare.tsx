@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/Button'
 import { Dialog } from '@/components/Dialog'
+import { Glass } from '@/components/Glass'
 import { Icon } from '@/components/Icon'
 import styles from './MediaSquare.module.css'
 import { mediaUrl } from './mediaUrl'
@@ -72,6 +73,7 @@ export function MediaSquare() {
       {picking && (
         <button
           type="button"
+          data-theme="foil" // The same glass as the toolbar.
           autoFocus // Keyboard users get here straight from the toolbar button.
           aria-label={LABEL}
           aria-busy={busy}
@@ -79,6 +81,7 @@ export function MediaSquare() {
           className={styles.square}
           onClick={() => (hasMouse() ? setChoosing(true) : openFiles())}
         >
+          <Glass aria-hidden className={styles.glass} />
           <Icon name="plus" />
           <span className={styles.label}>{LABEL}</span>
           <span className={styles.latest}>
@@ -90,7 +93,7 @@ export function MediaSquare() {
           </span>
         </button>
       )}
-      <Dialog title={LABEL} open={choosing} onClose={() => setChoosing(false)}>
+      <Dialog glass title={LABEL} open={choosing} onClose={() => setChoosing(false)}>
         <div className={styles.drop} data-over={dragging || undefined}>
           <Icon name="images" />
           Drag and drop here
