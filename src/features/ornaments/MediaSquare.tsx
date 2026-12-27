@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/Button'
+import { Dialog } from '@/components/Dialog'
+import { Icon } from '@/components/Icon'
+import styles from './MediaSquare.module.css'
+import { mediaUrl } from './mediaUrl'
+import { latestMedia } from './slots'
+import { useOrnaments } from './store'
+
+const LABEL = 'Add photos or videos'
+
+/** Same condition as in the CSS. */
+const hasMouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches
+
+/**
+ * The way to your photos.
+ * - Touch: like the square in Instagram's camera. It shows the last photo you added and opens the gallery.
+ *   The phone asks for access and shares only what you pick. A web page can't see the rest.
+ * - Mouse: it opens a place to drop files or choose them from a folder.
+ */
+export function MediaSquare() {
+  const input = useRef<HTMLInputElement>(null)
+  const [choosing, setChoosing] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const picking = useOrnaments((state) => state.picking)
+  const busy = useOrnaments((state) => state.busy)
+  const latest = useOrnaments((state) => latestMedia(state.slots))
+
+  const add = (files: FileList | null | undefined) => {
+    setChoosing(false)
+    void useOrnaments.getState().add([...(files ?? [])])
+  }
+
+  // The whole page takes files. Without this, one dropped beside the target would replace the page.
+  useEffect(() => {
+    const carriesFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files')
+    const onOver = (event: DragEvent) => {
+      if (!carriesFiles(event)) return
+      event.preventDefault()
+      setDragging(true)
+    }
+    const onLeave = (event: DragEvent) => event.relatedTarget === null && setDragging(false)
+    const onDrop = (event: DragEvent) => {
+      if (!carriesFiles(event)) return
+      event.preventDefault()
+      setDragging(false)
+      add(event.dataTransfer?.files)
+    }
+    window.addEventListener('dragover', onOver)
+    window.addEventListener('dragleave', onLeave)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('dragover', onOver)
+      window.removeEventListener('dragleave', onLeave)
+      window.removeEventListener('drop', onDrop)
+    }
+  }, [])
+
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*,video/*"
+        multiple
+        hidden
+        onChange={(event) => {
+          add(event.target.files)
+          event.target.value = '' // Lets the same file be picked again after deleting it.
+        }}
+      />
+      {picking && (
+        <button
+          type="button"
+          autoFocus // Keyboard users get here straight from the toolbar button.
+          aria-label={LABEL}
+          aria-busy={busy}
+          disabled={busy}
+          className={styles.square}
+          onClick={() => (hasMouse() ? setChoosing(true) : input.current?.click())}
+        >
+          <Icon name="plus" />
+          <span className={styles.label}>{LABEL}</span>
+          <span className={styles.latest}>
+            {latest?.kind === 'image' && <img key={latest.id} src={mediaUrl(latest)} alt="" />}
+            {/* The time makes phones paint a frame of a video that isn't playing. */}
+            {latest?.kind === 'video' && (
+              <video key={latest.id} src={`${mediaUrl(latest)}#t=0.1`} muted playsInline preload="metadata" />
+            )}
+          </span>
+        </button>
+      )}
+      <Dialog title={LABEL} open={choosing} onClose={() => setChoosing(false)}>
+        <div className={styles.drop} data-over={dragging || undefined}>
+          <Icon name="images" />
+          Drag and drop here
+        </div>
+        <Button variant="primary" onClick={() => input.current?.click()}>
+          Choose files
+        </Button>
+      </Dialog>
+    </>
+  )
+}

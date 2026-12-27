@@ -1,0 +1,41 @@
+.iconButton {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.iconButton:active {
+  transform: scale(0.97);
+}
+
+.solid {
+  background: var(--action-bg);
+  color: var(--action-fg);
+}
+
+.ghost[aria-pressed='true'],
+.ghost[aria-expanded='true'],
+.ghost[data-popup-open] {
+  background: var(--selected-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ghost:hover {
+    background: var(--selected-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconButton:active {
+    transform: none;
+    opacity: 0.7;
+  }
+}

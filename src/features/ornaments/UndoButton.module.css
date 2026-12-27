@@ -1,0 +1,30 @@
+/* Just above the right end of the toolbar it sits in, so it never moves the tree. */
+.undo {
+  --glass-bg: color-mix(in srgb, var(--surface) 78%, transparent); /* It can lie on top of photos. */
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  transition:
+    transform var(--duration-popover) var(--ease-out),
+    opacity var(--duration-popover) var(--ease-out);
+}
+
+/* Wider screens have a keyboard, and Ctrl+Z. */
+@media (min-width: 800px) {
+  .undo {
+    display: none;
+  }
+}
+
+@starting-style {
+  .undo {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .undo {
+    transform: none;
+  }
+}

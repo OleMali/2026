@@ -1,0 +1,22 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-size);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--fg);
+}
+
+.error {
+  font-size: var(--text-sm);
+}

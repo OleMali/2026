@@ -1,0 +1,62 @@
+.actions {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+}
+
+.bar {
+  /* It lies on top of photos, so it needs more body than the main toolbar. */
+  --glass-bg: color-mix(in srgb, var(--surface) 78%, transparent);
+  --control-size: 1.625rem;
+  display: flex;
+  flex-direction: column-reverse; /* Opens upward. */
+  padding: 0.125rem;
+  transition:
+    transform var(--duration-popover) var(--ease-out),
+    opacity var(--duration-popover) var(--ease-out);
+}
+
+.bar button {
+  position: relative;
+}
+
+.bar svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Fingers get a little more height, and room on both sides that doesn't show. */
+@media (pointer: coarse) {
+  .bar {
+    --control-size: 2rem;
+  }
+
+  .bar button::before {
+    position: absolute;
+    inset: 0 -0.5rem;
+    content: '';
+  }
+
+  .bar svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@starting-style {
+  .bar {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.swap {
+  touch-action: none; /* The finger carries the photo, it doesn't scroll. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transform: none;
+  }
+}

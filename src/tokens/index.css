@@ -1,0 +1,5 @@
+@import '@fontsource-variable/inter/wght-italic.css';
+@import './primitives.css';
+@import './semantic.css';
+@import './themes.css';
+@import './base.css';

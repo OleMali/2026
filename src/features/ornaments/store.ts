@@ -1,0 +1,178 @@
+import { get, set as save } from 'idb-keyval'
+import { create } from 'zustand'
+import { ballRadius } from '@/features/tree/ballLayout'
+import { layerAt, type Place } from '@/features/tree/hang'
+import { releaseMediaUrl } from './mediaUrl'
+import { prepareMedia } from './prepareMedia'
+import { addMedia, insertSlot, MAX_BALLS, removeSlot, replaceMedia, swapSlots, type Media, type Slots } from './slots'
+
+// The app's first name. Changing it would empty everyone's tree.
+const STORAGE_KEY = 'my-2026:slots'
+
+interface OrnamentsState {
+  slots: Slots
+  hovered: number | null
+  /** The ball that was clicked: enlarged, in front of the tree, with its toolbar. */
+  open: number | null
+  /** The ball waiting for a partner after its swap button was pressed. It is highlighted. */
+  swapFrom: number | null
+  /** The ball whose photo is being dragged. */
+  carrying: number | null
+  /** The ball under a dragged photo. */
+  dropTarget: number | null
+  /** Deletes in a row that the Undo button can still take back. */
+  deleted: number
+  /** The last thing that went wrong, in words. */
+  notice: string
+  busy: boolean
+  /** The square that opens your photos is showing. */
+  picking: boolean
+
+  add: (files: File[]) => Promise<void>
+  /** Puts something else in a ball. An empty one gets its first photo. */
+  replace: (slot: number, file: File) => Promise<void>
+  remove: (slot: number) => void
+  swap: (a: number, b: number) => void
+  setTitle: (id: string, title: string) => void
+  /** Hangs a ball somewhere else on the tree. */
+  hang: (slot: number, place: Place) => void
+  /** Takes back the last delete, replace, swap, or move. */
+  undo: () => void
+  /** Hides the Undo button. Ctrl+Z still works. */
+  forgetDeleted: () => void
+  setHovered: (slot: number | null) => void
+  setOpen: (slot: number | null) => void
+  setSwapFrom: (slot: number | null) => void
+  setDropTarget: (slot: number | null) => void
+  setPicking: (picking: boolean) => void
+}
+
+/**
+ * How to reverse each change. Steps, not snapshots: photos added after a delete stay when the delete is undone.
+ * Kept until the page closes.
+ */
+const undos: ((slots: Slots) => Slots)[] = []
+
+/** By id: giving a photo a title makes a new object. */
+const indexOf = (slots: Slots, { id }: Media) => slots.findIndex((media) => media.id === id)
+
+const atRest = { hovered: null, open: null, swapFrom: null, carrying: null, dropTarget: null, notice: '' }
+
+export const useOrnaments = create<OrnamentsState>((set, get) => ({
+  slots: [],
+  hovered: null,
+  open: null,
+  swapFrom: null,
+  carrying: null,
+  dropTarget: null,
+  deleted: 0,
+  notice: '',
+  busy: false,
+  picking: false,
+
+  add: async (files) => {
+    if (!files.length) return
+    set({ busy: true, notice: '' })
+    const results = await Promise.allSettled(files.map(prepareMedia))
+    const media = results.flatMap((result): Media[] => (result.status === 'fulfilled' ? [result.value] : []))
+    const unreadable = files.filter((_, i) => results[i]!.status === 'rejected').map((file) => file.name)
+
+    const { slots, leftover } = addMedia(get().slots, media)
+    const notices: string[] = []
+    if (unreadable.length) notices.push(`This browser can't open ${unreadable.join(', ')}.`)
+    if (leftover.length) notices.push(`The tree holds ${MAX_BALLS}. ${leftover.length} not added.`)
+    set({ slots, busy: false, notice: notices.join(' ') })
+  },
+
+  replace: async (slot, file) => {
+    const old = get().slots[slot]
+    if (!old) return get().add([file])
+    set({ busy: true, notice: '' })
+    try {
+      const next = { ...(await prepareMedia(file)), place: old.place }
+      set({ slots: replaceMedia(get().slots, old.id, next), deleted: 0 })
+      releaseMediaUrl(old)
+      undos.push((slots) => replaceMedia(slots, next.id, old))
+    } catch {
+      set({ notice: `This browser can't open ${file.name}.` })
+    } finally {
+      set({ busy: false })
+    }
+  },
+
+  remove: (slot) => {
+    const media = get().slots[slot]
+    if (!media) return
+    releaseMediaUrl(media)
+    set({ slots: removeSlot(get().slots, slot), ...atRest, deleted: get().deleted + 1 })
+    undos.push((slots) => insertSlot(slots, slot, media))
+  },
+
+  swap: (a, b) => {
+    const [first, second] = [get().slots[a], get().slots[b]]
+    set({ slots: swapSlots(get().slots, a, b), ...atRest, deleted: 0 })
+    if (!first || !second) return
+    undos.push((slots) => swapSlots(slots, indexOf(slots, first), indexOf(slots, second)))
+  },
+
+  setTitle: (id, text) => {
+    const title = text.trim()
+    const media = get().slots.find((item) => item.id === id)
+    if (!media || (media.title ?? '') === title) return
+    set({ slots: replaceMedia(get().slots, id, { ...media, title }) })
+  },
+
+  hang: (slot, place) => {
+    const media = get().slots[slot]
+    if (!media) return
+    const move = (slots: Slots, to: Place | undefined) =>
+      slots.map((item) => (item.id === media.id ? { ...item, place: to } : item))
+    const others = get().slots.flatMap((item) => (item.place && item.id !== media.id ? [item.place] : []))
+    const layer = layerAt(place, others, ballRadius(get().slots.length))
+    set({ slots: move(get().slots, { ...place, layer }), deleted: 0, notice: '' })
+    undos.push((slots) => move(slots, media.place))
+  },
+
+  undo: () => {
+    const last = undos.at(-1)
+    if (!last) return
+    const slots = last(get().slots)
+    if (slots === get().slots && slots.length === MAX_BALLS) {
+      return set({ notice: `The tree holds ${MAX_BALLS}. Delete one to bring the other back.` })
+    }
+    undos.pop()
+    set({ slots, ...atRest, deleted: Math.max(0, get().deleted - 1) })
+  },
+
+  forgetDeleted: () => set({ deleted: 0 }),
+
+  setHovered: (hovered) => get().hovered !== hovered && set({ hovered }),
+  setOpen: (open) => set({ open, hovered: null }),
+  setSwapFrom: (swapFrom) => set({ swapFrom }),
+  setDropTarget: (dropTarget) => get().dropTarget !== dropTarget && set({ dropTarget }),
+  setPicking: (picking) => set({ picking }),
+}))
+
+/** Restores the last tree, then keeps saving it. Everything stays in this browser. */
+export async function persistOrnaments() {
+  try {
+    const saved = await get<(Media | null)[]>(STORAGE_KEY)
+    if (saved) {
+      // Older versions had a fixed number of balls and saved the empty ones as null.
+      const restored = saved.filter((media) => media !== null)
+      // Anything added while storage was loading comes after.
+      useOrnaments.setState(({ slots }) => ({ slots: addMedia(restored, [...slots]).slots }))
+    }
+  } catch {
+    return // Storage is blocked (private mode). The tree still works, it just won't be remembered.
+  }
+
+  const persist = (slots: Slots) =>
+    save(STORAGE_KEY, slots).catch(() =>
+      useOrnaments.setState({ notice: 'Out of storage. New photos will be gone after a reload.' }),
+    )
+  void persist(useOrnaments.getState().slots)
+  useOrnaments.subscribe((state, previous) => {
+    if (state.slots !== previous.slots) void persist(state.slots)
+  })
+}

@@ -1,0 +1,20 @@
+.record svg {
+  animation: spin 4s linear infinite paused;
+}
+
+/* Paused, not removed: the record stops where it is and carries on from there. */
+.record[data-playing] svg {
+  animation-play-state: running;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record svg {
+    animation: none;
+  }
+}

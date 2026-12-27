@@ -1,0 +1,88 @@
+/* One block per tree style. Choosing a tree sets data-theme on <html>, and the page follows. */
+[data-theme='pixel'] {
+  color-scheme: dark;
+  --bg: var(--color-pixel-page);
+  --surface: var(--color-pixel-page);
+  --border: var(--color-pixel-gray);
+  --fg: var(--color-pixel-white);
+  --fg-muted: rgb(242 242 242 / 0.7);
+  --action-bg: var(--color-pixel-sky);
+  --action-fg: var(--color-pixel-black);
+  --selected-bg: rgb(255 255 255 / 0.2);
+  --glass-bg: rgb(255 255 255 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.4);
+  --glass-shadow: rgb(0 0 0 / 0.35);
+  --scene-trunk: var(--color-pixel-gray);
+  --scene-cap: var(--color-pixel-white);
+  --scene-shadow: var(--color-pixel-shadow);
+  --scene-highlight: var(--color-pixel-sky);
+  --scene-wire: var(--color-pixel-gray);
+  --scene-light: var(--color-pixel-white);
+  --scene-snow: var(--color-pixel-white);
+}
+
+[data-theme='geo'] {
+  color-scheme: dark;
+  --bg: var(--color-geo-page);
+  --surface: var(--color-geo-page);
+  --border: var(--color-geo-lilac);
+  --fg: var(--color-geo-lime);
+  --fg-muted: var(--color-geo-lilac);
+  --action-bg: var(--color-geo-lime);
+  --action-fg: var(--color-geo-olive);
+  --selected-bg: rgb(255 255 255 / 0.2);
+  --glass-bg: rgb(255 255 255 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.4);
+  --glass-shadow: rgb(0 0 0 / 0.35);
+  --scene-trunk: var(--color-geo-pink);
+  --scene-cap: var(--color-geo-blue);
+  --scene-shadow: var(--color-geo-shadow);
+  --scene-highlight: var(--color-geo-lime);
+  --scene-wire: var(--color-geo-lilac);
+  --scene-light: var(--color-geo-lime);
+  --scene-snow: var(--color-geo-lilac);
+}
+
+[data-theme='foil'] {
+  color-scheme: light;
+  --bg: var(--color-foil-mist);
+  --surface: rgb(255 255 255);
+  --border: var(--color-foil-violet);
+  --fg: var(--color-foil-ink);
+  --fg-muted: rgb(34 37 58 / 0.75);
+  --action-bg: rgb(255 255 255);
+  --action-fg: var(--color-foil-ink);
+  --selected-bg: rgb(0 0 0 / 0.14);
+  --glass-bg: rgb(255 255 255 / 0.35);
+  --glass-edge: rgb(255 255 255 / 0.9);
+  --glass-shadow: rgb(0 0 0 / 0.18);
+  --scene-trunk: var(--color-foil-violet);
+  --scene-cap: var(--color-foil-ink);
+  --scene-shadow: var(--color-foil-shadow);
+  --scene-highlight: var(--color-foil-ink);
+  --scene-wire: var(--color-foil-violet);
+  --scene-light: var(--color-foil-yellow);
+  --scene-snow: rgb(255 255 255);
+}
+
+[data-theme='kilim'] {
+  color-scheme: dark;
+  --bg: var(--color-kilim-slate);
+  --surface: var(--color-kilim-slate);
+  --border: var(--color-kilim-sage);
+  --fg: var(--color-kilim-cream);
+  --fg-muted: rgb(236 224 200 / 0.75);
+  --action-bg: var(--color-kilim-yellow);
+  --action-fg: var(--color-kilim-dark);
+  --selected-bg: rgb(255 255 255 / 0.2);
+  --glass-bg: rgb(255 255 255 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.4);
+  --glass-shadow: rgb(0 0 0 / 0.35);
+  --scene-trunk: var(--color-kilim-camel);
+  --scene-cap: var(--color-kilim-cream);
+  --scene-shadow: var(--color-kilim-shadow);
+  --scene-highlight: var(--color-kilim-yellow);
+  --scene-wire: var(--color-kilim-dark);
+  --scene-light: var(--color-kilim-cream);
+  --scene-snow: var(--color-kilim-cream);
+}

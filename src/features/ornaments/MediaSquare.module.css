@@ -1,0 +1,103 @@
+.square {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px)); /* Level with the toolbar's buttons. */
+  left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--thumbnail-edge);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--glass-shadow); /* Keeps the white edge visible on pale trees. */
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    transform var(--duration-popover) var(--ease-out),
+    opacity var(--duration-popover) var(--ease-out);
+}
+
+.label {
+  display: none;
+}
+
+/* Covers the plus once there is a photo. */
+.latest {
+  position: absolute;
+  inset: 0;
+}
+
+.latest img,
+.latest video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* With a mouse there is room for words. */
+@media (hover: hover) and (pointer: fine) {
+  .square {
+    align-content: center;
+    gap: var(--space-2);
+    width: 7rem;
+    height: 7rem;
+    padding: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: var(--leading-tight);
+  }
+
+  .label {
+    display: block;
+  }
+
+  .latest {
+    display: none;
+  }
+}
+
+.drop {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  height: 12rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+
+.drop[data-over] {
+  border-color: var(--action-bg);
+  background: var(--selected-bg);
+}
+
+.square:active {
+  transform: scale(0.97);
+}
+
+.square:disabled {
+  opacity: 0.6;
+}
+
+@starting-style {
+  .square {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* The toolbar fills the width of a phone, so the square sits above its left end. */
+@media (max-width: 30rem) {
+  .square {
+    bottom: calc(var(--space-4) * 2 + var(--space-2) * 2 + var(--control-size) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .square {
+    transform: none;
+  }
+}

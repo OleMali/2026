@@ -1,0 +1,35 @@
+/* What a value is for. Components read these, never the primitives. */
+:root {
+  color-scheme: dark;
+
+  --bg: var(--color-gray-1000);
+  --surface: var(--color-gray-900);
+  --border: var(--color-gray-700);
+  --fg: var(--color-gray-0);
+  --fg-muted: var(--color-gray-400);
+  --action-bg: var(--color-gray-0);
+  --action-fg: var(--color-gray-1000);
+  --selected-bg: rgb(255 255 255 / 0.16);
+
+  --thumbnail-edge: var(--color-gray-0);
+
+  --glass-bg: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.35);
+  --glass-shadow: rgb(0 0 0 / 0.35);
+  --glass-blur: 6px;
+
+  --scene-trunk: var(--color-gray-700);
+  --scene-cap: var(--color-gray-400);
+  --scene-shadow: var(--color-gray-1000);
+  --scene-highlight: var(--color-gray-0);
+  --scene-wire: var(--color-gray-900);
+  --scene-light: var(--color-gray-0);
+  --scene-snow: var(--color-gray-0);
+
+  --control-size: 2.75rem; /* 44px, the smallest comfortable touch target */
+
+  /* Motion values from emilkowalski/skills */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-press: 160ms;
+  --duration-popover: 200ms;
+}

@@ -1,0 +1,299 @@
+import { hangAt, layerAt, placeUnder } from '@/features/tree/hang'
+import { covers, viewFor, WHOLE } from '@/features/tree/zoomView'
+import { sharpRatio } from '@/features/tree/sharpness'
+import { describe, expect, it } from 'vitest'
+import { parseSpotifyLink } from '@/features/music/parseSpotifyLink'
+import {
+  addMedia,
+  insertSlot,
+  latestMedia,
+  MAX_BALLS,
+  type Media,
+  removeSlot,
+  replaceMedia,
+  swapSlots,
+} from '@/features/ornaments/slots'
+import { useOrnaments } from '@/features/ornaments/store'
+import { layoutArc } from '@/features/ornaments/titleArc'
+import { rowsPose, rowsWidth } from '@/features/ornaments/rowsPose'
+import { ballLayout, ballRadius } from '@/features/tree/ballLayout'
+import { clipLayout } from '@/features/tree/clipLayout'
+import { hexagon, serrated } from '@/features/tree/styles/outlines'
+import { BOUNDS, radiusAt } from '@/features/tree/envelope'
+import { fitCamera, FOV } from '@/features/tree/fitCamera'
+import { pickBall } from '@/features/tree/pickBall'
+import { parseTokens } from '@/tokens/parseTokens'
+
+const media = (id: string): Media => ({ id, kind: 'image', blob: new Blob() })
+
+describe('slots', () => {
+  const ids = (slots: readonly Media[]) => slots.map(({ id }) => id)
+
+  it('grows with every photo, up to the limit', () => {
+    const many = Array.from({ length: MAX_BALLS + 2 }, (_, i) => media(String(i)))
+    const { slots, leftover } = addMedia([], many)
+    expect(slots).toHaveLength(MAX_BALLS)
+    expect(ids(leftover)).toEqual(['50', '51'])
+  })
+
+  it('swaps two photos and closes the gap after deleting one', () => {
+    const slots = [media('a'), media('b'), media('c')]
+    expect(ids(swapSlots(slots, 0, 2))).toEqual(['c', 'b', 'a'])
+    expect(swapSlots(slots, 0, 9)).toBe(slots)
+    expect(ids(removeSlot(slots, 1))).toEqual(['a', 'c'])
+  })
+})
+
+describe('undo', () => {
+  const ids = () => useOrnaments.getState().slots.map(({ id }) => id)
+
+  it('brings back a deleted photo and keeps what was added since', () => {
+    useOrnaments.setState({ slots: [media('a'), media('b'), media('c')] })
+    const { remove, swap, undo } = useOrnaments.getState()
+    remove(1)
+    useOrnaments.setState(({ slots }) => ({ slots: [...slots, media('d')] }))
+    swap(0, 1)
+    expect(ids()).toEqual(['c', 'a', 'd'])
+    undo()
+    undo()
+    expect(ids()).toEqual(['a', 'b', 'c', 'd'])
+    undo()
+    expect(ids()).toEqual(['a', 'b', 'c', 'd'])
+  })
+
+  it('takes back a swap after one of the photos got a title', () => {
+    useOrnaments.setState({ slots: [media('a'), media('b')] })
+    const { setTitle, swap, undo } = useOrnaments.getState()
+    swap(0, 1)
+    setTitle('a', ' Lisbon ')
+    undo()
+    expect(ids()).toEqual(['a', 'b'])
+    expect(useOrnaments.getState().slots[0]!.title).toBe('Lisbon')
+  })
+
+  it('offers the button for deletes only, one press each', () => {
+    useOrnaments.setState({ slots: [media('a'), media('b'), media('c')], deleted: 0 })
+    const { remove, swap, undo } = useOrnaments.getState()
+    const deleted = () => useOrnaments.getState().deleted
+    remove(0)
+    remove(0)
+    expect(deleted()).toBe(2)
+    undo()
+    expect(deleted()).toBe(1)
+    undo()
+    expect(deleted()).toBe(0)
+    expect(ids()).toEqual(['a', 'b', 'c'])
+    remove(0)
+    swap(0, 1)
+    expect(deleted()).toBe(0) // The button would take back the swap instead.
+  })
+
+  it('never goes over the limit', () => {
+    const full = Array.from({ length: MAX_BALLS }, (_, i) => media(String(i)))
+    expect(insertSlot(full, 3, media('x'))).toBe(full)
+    expect(replaceMedia(full, '3', media('x'))[3]?.id).toBe('x')
+  })
+})
+
+describe('layoutArc', () => {
+  it('centers any title under the ball, with the dots after it', () => {
+    for (const radius of [70, 140])
+      for (const length of [0, 100, 400]) {
+        const { bandFrom, bandTo, textFrom, dots, scale } = layoutArc(length, radius)
+        expect(bandFrom).toBeCloseTo(-bandTo)
+        expect(textFrom + (length * scale) / radius / 2).toBeCloseTo(0)
+        expect(bandTo).toBeLessThan(Math.PI / 2)
+        expect(dots).toBeGreaterThan(bandTo)
+        expect(dots).toBeLessThan(Math.PI * 0.65)
+        expect(scale).toBeLessThanOrEqual(1)
+      }
+  })
+})
+
+describe('rowsPose', () => {
+  const ball = { x: 160, y: 300, radius: 46, depth: 1 } as Parameters<typeof rowsPose>[1]
+  const size = { width: 100, height: 48 }
+
+  it('centers rows under the ball', () => {
+    const { x, y, tilt } = rowsPose('rows', ball, serrated, size)
+    expect(x).toBeCloseTo(-50)
+    expect(y).toBeGreaterThan(ball.radius * 0.8)
+    expect(tilt).toBeCloseTo(0)
+  })
+  it('runs up the lower right side of a hexagon, with the dots on screen', () => {
+    const { x, y, tilt, dots } = rowsPose('edge', ball, hexagon, size)
+    expect(x).toBeGreaterThan(0)
+    expect(y).toBeGreaterThan(ball.radius)
+    expect(tilt).toBeCloseTo(-Math.PI / 6)
+    const { dots: widest } = rowsPose('edge', ball, hexagon, { ...size, width: rowsWidth('edge', ball, 320) })
+    expect(dots.x).toBeLessThan(widest.x + 0.01)
+    expect(ball.x + widest.x + 16).toBeLessThan(320)
+  })
+})
+
+describe('latestMedia', () => {
+  it('follows the newest photo to whichever ball it hangs on', () => {
+    const older = { ...media('older'), addedAt: 1 }
+    const newer = { ...media('newer'), addedAt: 2 }
+    expect(latestMedia([newer, media('undated'), older])).toBe(newer)
+  })
+  it('is empty for an empty tree', () => expect(latestMedia([])).toBeNull())
+})
+
+describe('parseSpotifyLink', () => {
+  const id = '4BJd5cLNpzamZiRrNkcirO'
+  it.each([
+    [`https://open.spotify.com/track/${id}?si=96c63bfdd9394422`, `spotify:track:${id}`],
+    [`open.spotify.com/intl-de/album/${id}`, `spotify:album:${id}`],
+    [` spotify:playlist:${id} `, `spotify:playlist:${id}`],
+    [`https://open.spotify.com.evil.com/track/${id}`, null],
+    ['https://youtube.com/watch?v=1', null],
+    ['', null],
+  ])('%s', (input, expected) => expect(parseSpotifyLink(input)).toBe(expected))
+})
+
+describe('pickBall', () => {
+  const balls = [
+    { x: 100, y: 100, radius: 10, depth: 1 },
+    { x: 130, y: 100, radius: 10, depth: 1 },
+    { x: 300, y: 100, radius: 10, depth: -1 },
+  ]
+  it('takes the nearest ball, with a touch-sized target', () => {
+    expect(pickBall(balls, 112, 100)).toBe(0)
+    expect(pickBall(balls, 118, 100)).toBe(1)
+    expect(pickBall(balls, 100, 121)).toBe(0)
+    expect(pickBall(balls, 100, 130)).toBeNull()
+  })
+  it('prefers the enlarged ball over the ones it covers', () => {
+    const open = { x: 120, y: 100, radius: 60, depth: 2, open: true }
+    expect(pickBall([...balls, open], 100, 100)).toBe(3)
+  })
+  it('ignores balls behind the tree', () => expect(pickBall(balls, 300, 100)).toBeNull())
+})
+
+describe('ballLayout', () => {
+  const counts = Array.from({ length: MAX_BALLS }, (_, i) => i + 1)
+
+  it('puts the first photos in front', () => {
+    for (const count of counts) expect(ballLayout(count).slice(0, Math.ceil(count / 3)).every(({ z }) => z > 0)).toBe(true)
+  })
+
+  it('never lets balls run into each other or leave the frame', () => {
+    for (const count of counts) {
+      const layout = ballLayout(count)
+      const radius = ballRadius(count)
+      layout.forEach((a, i) => {
+        expect(Math.hypot(a.x, a.z) + radius).toBeLessThanOrEqual(BOUNDS.width / 2)
+        expect(Math.hypot(a.x, a.z)).toBeGreaterThan(radiusAt(a.y))
+        for (const b of layout.slice(i + 1))
+          expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), `${count} balls`).toBeGreaterThan(radius * 1.8)
+      })
+    }
+  })
+})
+
+describe('fitCamera', () => {
+  it.each([
+    ['desktop', { top: 160, width: 1408, height: 640 }, 900],
+    ['phone', { top: 180, width: 343, height: 520 }, 812],
+    ['landscape phone', { top: 10, width: 780, height: 290 }, 390],
+  ])('keeps the tree inside the stage on %s', (_, stage, canvasHeight) => {
+    const { distance, y } = fitCamera(stage, canvasHeight)
+    const pixelsPerWorld = canvasHeight / (2 * distance * Math.tan((FOV * Math.PI) / 360))
+    const top = canvasHeight / 2 - (BOUNDS.height - y) * pixelsPerWorld
+    const bottom = canvasHeight / 2 + y * pixelsPerWorld
+    expect(top).toBeGreaterThanOrEqual(stage.top - 0.01)
+    expect(bottom).toBeLessThanOrEqual(stage.top + stage.height + 0.01)
+    expect(BOUNDS.width * pixelsPerWorld).toBeLessThanOrEqual(stage.width + 0.01)
+  })
+})
+
+describe('clipLayout', () => {
+  it.each([
+    [1280, 800],
+    [375, 812],
+    [812, 375],
+  ])('keeps the title above the tree and both inside a %ix%i frame', (width, height) => {
+    const { baseline, fontSize, tree } = clipLayout(width, height)
+    expect(baseline - fontSize).toBeGreaterThanOrEqual(0)
+    expect(tree.top).toBeGreaterThan(baseline)
+    expect(tree.top + tree.height).toBeLessThanOrEqual(height)
+  })
+})
+
+describe('parseTokens', () => {
+  it('reads tokens and skips comments', () => {
+    expect(parseTokens('/* --no: 1; */ :root { --a: 1px; --b: var(--a); }')).toEqual([
+      { name: '--a', value: '1px' },
+      { name: '--b', value: 'var(--a)' },
+    ])
+  })
+})
+
+describe('sharpRatio', () => {
+  it('draws more pixels than the screen has, within what a GPU can fill', () => {
+    expect(sharpRatio(1, 1280, 800)).toBe(2)
+    expect(sharpRatio(2, 1280, 800)).toBe(3)
+    expect(sharpRatio(2, 2560, 1440)).toBeLessThan(2)
+  })
+})
+
+describe('viewFor', () => {
+  const page = { width: 1200, height: 800 }
+  it('draws the whole page until you zoom in', () => {
+    expect(viewFor({ x: 0, y: 0, ...page }, page)).toEqual(WHOLE)
+  })
+  it('covers what is visible, and stays inside the page', () => {
+    for (const [x, y] of [[0, 0], [450, 300], [900, 600]] as const) {
+      const visible = { x, y, width: 300, height: 200 }
+      const view = viewFor(visible, page)
+      expect(view.zoom).toBeGreaterThan(3)
+      expect(covers(view, visible, page)).toBe(true)
+      expect(view.x).toBeGreaterThanOrEqual(0)
+      expect(view.x + page.width / view.zoom).toBeLessThanOrEqual(page.width + 0.001)
+    }
+  })
+})
+
+describe('placeUnder', () => {
+  const view = { width: 1280, height: 800, camera: { y: 2.4, distance: 13 }, rotation: 0.6 }
+  it('finds the spot that shows up under the pointer', () => {
+    const slope = Math.tan(Math.PI / 12) / 400
+    for (const [x, y] of [[640, 400], [560, 500], [700, 300]] as const) {
+      const { place, beyond } = placeUnder({ x, y }, view, 0.3, 0.2)
+      const spot = hangAt({ angle: place.angle + view.rotation, y: place.y }, 0.3)
+      const distance = view.camera.distance - spot.z - 0.2
+      expect(640 + spot.x / (slope * distance)).toBeCloseTo(x, 0)
+      expect(400 - (spot.y - view.camera.y) / (slope * distance)).toBeCloseTo(y, 0)
+      expect(beyond).toBe(0)
+    }
+  })
+  it('stays on the tree when the pointer leaves it', () => {
+    const { place, beyond } = placeUnder({ x: 1270, y: 790 }, view, 0.3, 0.2)
+    expect(beyond).toBe(1)
+    expect(place.y).toBeGreaterThan(0.5)
+  })
+})
+
+describe('layerAt', () => {
+  it('puts a ball in front of the ones already there', () => {
+    const there = { angle: 0, y: 2, layer: 1 }
+    expect(layerAt({ angle: 0.1, y: 2.1 }, [there], 0.3)).toBe(2)
+    expect(layerAt({ angle: 3, y: 2 }, [there], 0.3)).toBe(1)
+  })
+})
+
+describe('hang', () => {
+  it('swaps photos between balls without moving the balls, and can be undone', () => {
+    const media = (id: string) => ({ id, kind: 'image' as const, blob: new Blob() })
+    useOrnaments.setState({ slots: [media('a'), media('b')] })
+    const { hang, swap, undo } = useOrnaments.getState()
+    const places = () => useOrnaments.getState().slots.map(({ id, place }) => [id, place?.y])
+    hang(0, { angle: 1, y: 2 })
+    swap(0, 1)
+    expect(places()).toEqual([['b', 2], ['a', undefined]])
+    undo()
+    undo()
+    expect(places()).toEqual([['a', undefined], ['b', undefined]])
+  })
+})

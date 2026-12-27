@@ -1,0 +1,56 @@
+/* In the same corner as the square for photos, level with the toolbar's buttons. */
+.panel {
+  --control-size: 2.25rem;
+  position: absolute;
+  z-index: 3;
+  bottom: calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  width: min(17rem, calc(100vw - var(--space-8)));
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  transform-origin: bottom left;
+  transition:
+    transform var(--duration-popover) var(--ease-out),
+    opacity var(--duration-popover) var(--ease-out),
+    visibility var(--duration-popover);
+}
+
+/* Hidden with visibility, not display: browsers don't load an iframe inside display: none. */
+.panel:not(.open) {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Next to the input: below the label, and not moved by an error. */
+.form button {
+  align-self: start;
+  margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-1));
+}
+
+.form input {
+  font-size: var(--text-md); /* iOS zooms in on anything smaller. */
+}
+
+/* No room beside the toolbar, so it sits above it. 2.75rem is the toolbar's own control size. */
+@media (max-width: 62rem) {
+  .panel {
+    bottom: calc(var(--space-4) + var(--space-2) * 3 + 2.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel:not(.open) {
+    transform: none;
+  }
+}

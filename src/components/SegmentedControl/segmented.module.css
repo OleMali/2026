@@ -1,0 +1,62 @@
+/* Shared by SegmentedControl and Tabs: same look, different semantics. */
+.list {
+  display: inline-flex;
+  max-width: 100%;
+  border-radius: var(--radius-full);
+}
+
+.list:has(.swatch) {
+  min-width: 0; /* Lets the swatches shrink on the smallest phones. */
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-size);
+  min-height: var(--control-size);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.item[data-pressed],
+.item[data-active] {
+  background: var(--selected-bg);
+}
+
+.item:has(.swatch) {
+  flex-shrink: 1;
+  width: var(--control-size);
+  min-width: 2rem; /* Gives way before the toolbar overflows. */
+  padding: 0;
+}
+
+.item[data-pressed]:has(.swatch) {
+  background: transparent; /* The ring says it. */
+}
+
+.item[data-pressed] .swatch {
+  outline-color: var(--fg);
+  outline-offset: 2px;
+}
+
+.item:active .swatch {
+  transform: scale(0.94);
+}
+
+.swatch {
+  flex-shrink: 0;
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    outline-color var(--duration-press) var(--ease-out),
+    outline-offset var(--duration-press) var(--ease-out);
+  width: 1.625rem;
+  height: 1.625rem;
+  box-shadow: 0 0 0 1px var(--selected-bg); /* Keeps pale swatches round on a pale toolbar. */
+  border-radius: var(--radius-full);
+}
