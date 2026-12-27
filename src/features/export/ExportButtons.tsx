@@ -5,8 +5,8 @@ import { IconButton } from '@/components/IconButton'
 import { useOrnaments } from '@/features/ornaments/store'
 import { stage } from '@/features/tree/stage'
 import { downloadBlob } from '@/lib/downloadBlob'
-import { canShareFile, shareFile } from '@/lib/shareFile'
 import styles from './ExportButtons.module.css'
+import { ShareOptions } from './ShareOptions'
 
 type Clip = { status: 'filming' } | { status: 'ready'; file: File; url: string } | { status: 'failed' }
 
@@ -54,8 +54,6 @@ export function ExportButtons({ title }: ExportButtonsProps) {
   }
 
   const file = clip?.status === 'ready' ? clip.file : null
-  // Until there is a file to ask about, assume the browser can share it.
-  const willShare = sharing && (!file || canShareFile(file))
 
   return (
     <>
@@ -76,8 +74,8 @@ export function ExportButtons({ title }: ExportButtonsProps) {
           void film()
         }}
       />
-      <Dialog title="Preview" open={clip !== null} onClose={close}>
-        <div className={styles.preview}>
+      <Dialog title={sharing ? 'Share' : 'Preview'} open={clip !== null} onClose={close}>
+        <div className={styles.preview} data-small={sharing || undefined}>
           {clip?.status === 'filming' && (
             <label className={styles.progress}>
               Making your video
@@ -87,14 +85,13 @@ export function ExportButtons({ title }: ExportButtonsProps) {
           {clip?.status === 'ready' && <video src={clip.url} autoPlay loop muted playsInline className={styles.video} />}
           {clip?.status === 'failed' && <p role="alert">This browser couldn't make an MP4. Try Chrome or Safari.</p>}
         </div>
-        {/* Sharing needs its own press: browsers only allow it right after one, and filming takes longer than that. */}
-        <Button
-          variant="primary"
-          disabled={!file}
-          onClick={() => file && (willShare ? void shareFile(file) : downloadBlob(file, file.name))}
-        >
-          {willShare ? 'Share' : 'Save MP4'}
-        </Button>
+        {sharing ? (
+          <ShareOptions title={title} file={file} />
+        ) : (
+          <Button variant="primary" disabled={!file} onClick={() => file && downloadBlob(file, file.name)}>
+            Save MP4
+          </Button>
+        )}
       </Dialog>
     </>
   )

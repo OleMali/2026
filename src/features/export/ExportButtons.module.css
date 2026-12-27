@@ -6,6 +6,11 @@
   text-align: center;
 }
 
+/* Leaves room for the ways to share. */
+.preview[data-small] {
+  height: min(16rem, 34dvh);
+}
+
 .video {
   width: 100%;
   height: 100%;

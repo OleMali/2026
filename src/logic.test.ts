@@ -15,11 +15,13 @@ import {
 } from '@/features/ornaments/slots'
 import { useOrnaments } from '@/features/ornaments/store'
 import { layoutArc } from '@/features/ornaments/titleArc'
+import { shareLinks } from '@/features/export/shareLinks'
 import { rowsPose, rowsWidth } from '@/features/ornaments/rowsPose'
 import { ballLayout, ballRadius } from '@/features/tree/ballLayout'
 import { clipLayout } from '@/features/tree/clipLayout'
 import { hexagon, serrated } from '@/features/tree/styles/outlines'
 import { BOUNDS, radiusAt } from '@/features/tree/envelope'
+import { fitRows } from '@/features/tree/drawTitle'
 import { fitCamera, FOV } from '@/features/tree/fitCamera'
 import { pickBall } from '@/features/tree/pickBall'
 import { parseTokens } from '@/tokens/parseTokens'
@@ -107,6 +109,31 @@ describe('layoutArc', () => {
         expect(dots).toBeLessThan(Math.PI * 0.65)
         expect(scale).toBeLessThanOrEqual(1)
       }
+  })
+})
+
+describe('shareLinks', () => {
+  it('puts the whole address into every link', () => {
+    const url = 'https://example.com/2026/'
+    const { whatsapp, x, message } = shareLinks('My 2026', url)
+    expect(new URL(whatsapp).searchParams.get('text')).toBe(`My 2026 ${url}`)
+    expect(new URL(x).searchParams.get('url')).toBe(url)
+    expect(decodeURIComponent(message)).toContain(url)
+  })
+})
+
+describe('fitRows', () => {
+  const measure = (text: string, size: number) => text.length * size * 0.5
+
+  it('keeps short titles big and on one row', () => {
+    const { rows, size } = fitRows('Lisbon', measure, 2.7, 2)
+    expect(rows).toEqual(['Lisbon'])
+    expect(size).toBeCloseTo(0.36)
+  })
+  it('wraps long titles and never loses a word', () => {
+    const { rows } = fitRows('A very long title for this photo', measure, 2.7, 2)
+    expect(rows).toHaveLength(2)
+    expect(rows.join(' ')).toBe('A very long title for this photo')
   })
 })
 

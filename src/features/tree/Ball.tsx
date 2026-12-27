@@ -11,6 +11,7 @@ import { BallShadow } from './BallShadow'
 import { BALL_RADIUS } from './envelope'
 import type { BallGeometry } from './flatBall'
 import { hangAt } from './hang'
+import { HangingTitle } from './HangingTitle'
 import { stage } from './stage'
 import type { TreeStyle } from './styles'
 import { CARRY_LIFT } from './useCarriedBall'
@@ -41,6 +42,7 @@ interface BallProps {
 export function Ball({ slot, media, size, position, geometry, treeStyle }: BallProps) {
   const group = useRef<Group>(null)
   const body = useRef<Group>(null)
+  const label = useRef<Group>(null)
   const texture = useMediaTexture(media)
   const open = useOrnaments((state) => state.open === slot)
   const raised = useOrnaments((state) => state.hovered === slot || state.dropTarget === slot || state.swapFrom === slot)
@@ -104,6 +106,9 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
     opened.current = MathUtils.damp(opened.current, open ? 1 : 0, speed, delta)
     const facing = MathUtils.lerp(restingTurn(spot, stage.rotation), OPEN_TURN, opened.current)
     body.current!.rotation.y = facing - stage.rotation + turned.current
+    // It doesn't spin with the ball. The enlarged ball has a title you can edit instead.
+    label.current!.rotation.y = facing - stage.rotation
+    label.current!.visible = opened.current < 0.1
 
     // Publish the screen position, so hit testing and the DOM buttons never have to ask three.js.
     point.copy(ball.position).applyAxisAngle(UP, stage.rotation)
@@ -151,6 +156,7 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
           <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
         </mesh>
       </group>
+      <group ref={label}>{media?.title?.trim() && <HangingTitle title={media.title.trim()} treeStyle={treeStyle} />}</group>
     </group>
   )
 }

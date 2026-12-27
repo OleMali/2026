@@ -58,15 +58,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Level with the title. On phones it ends before the title begins. */
-.song {
-  position: absolute;
-  z-index: 1;
-  top: calc(1.8rem + env(safe-area-inset-top, 0px));
-  right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
-  max-width: min(14rem, calc(50vw - 4rem));
-}
-
 .stage {
   width: 100%;
   margin-block: var(--space-4);
@@ -108,10 +99,6 @@
     left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
     justify-items: start;
     text-align: start;
-  }
-
-  .song {
-    top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
   }
 
   .stage {

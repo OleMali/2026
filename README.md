@@ -26,13 +26,13 @@ npm run dev
 
 ### Add your memories
 
-- **Add photos and videos.** Press the plus in the toolbar, then the square at the bottom left. A phone opens your gallery. On a computer, choose files from a folder, or drop them anywhere on the page. Each one gets its own ball, up to 50. The balls resize and spread out to fit.
+- **Add photos and videos.** On an empty tree, press any ball. Later, press the plus in the toolbar, then the square at the bottom left. A phone opens your gallery. On a computer, choose files from a folder, or drop them anywhere on the page. Each one gets its own ball, up to 50. The balls resize and spread out to fit.
 - **Come back later.** Your photos, titles, tree style, and song are still there after a reload, in the same browser.
 
 ### Play with the balls
 
 - **Open a ball.** Click or tap it. It grows, comes forward, and turns a little. Click elsewhere or press Escape to put it back.
-- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the lower right edge in Geometric.
+- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the lower right edge in Geometric. It stays visible under the ball on the tree.
 - **Spin it.** Open it, then drag it left or right. The picture is on both sides, and the ball always comes to rest facing you.
 - **Hang it somewhere else.** Without opening it, drag a ball anywhere on the tree. It stays where you let go, in front of any ball already there. Hold it past the side and the tree turns, so you can reach the back.
 
@@ -51,12 +51,11 @@ Open a ball and press the three dots next to its title for the rest:
 
 - **Stop and restart.** The record in the toolbar spins while music plays. Press it to stop. Press it again to start the song over.
 - **Choose your own.** Pressing the record also opens a panel at the bottom left. Paste any Spotify link there and press Add.
-- **See what's playing.** The song is at the top right. Press it to open the same panel without stopping the music.
 
 ### Keep it and share it
 
-- **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls aren't in it.
-- **Share it.** The same video goes to your phone's share sheet. Browsers that can't share files save it instead.
+- **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too.
+- **Share it.** Copy link, WhatsApp, and X share the address of the site. Instagram and Send as message share the video, through your phone's share sheet. On a computer, Instagram saves the video for you to post. Embed copies the code that shows the site on another page.
 
 ### Change your mind
 
@@ -139,6 +138,7 @@ npm run thumbnail -- path/to/tree.png
 
 ## Good to know
 
+- **A link opens an empty tree.** Your photos stay in your browser, so to show someone your own tree, send the video.
 - **The video has no sound.** Spotify's player doesn't let a page record its music.
 - **The video needs a browser that can encode it.** If yours can't, the app says so.
 - **Music starts on your first tap or key press.** Browsers block sound before that.

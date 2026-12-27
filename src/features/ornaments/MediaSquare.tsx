@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/Button'
 import { Dialog } from '@/components/Dialog'
 import { Icon } from '@/components/Icon'
 import styles from './MediaSquare.module.css'
 import { mediaUrl } from './mediaUrl'
+import { FILES_ID, openFiles } from './openFiles'
 import { latestMedia } from './slots'
 import { useOrnaments } from './store'
 
@@ -19,7 +20,6 @@ const hasMouse = () => matchMedia('(hover: hover) and (pointer: fine)').matches
  * - Mouse: it opens a place to drop files or choose them from a folder.
  */
 export function MediaSquare() {
-  const input = useRef<HTMLInputElement>(null)
   const [choosing, setChoosing] = useState(false)
   const [dragging, setDragging] = useState(false)
   const picking = useOrnaments((state) => state.picking)
@@ -59,7 +59,7 @@ export function MediaSquare() {
   return (
     <>
       <input
-        ref={input}
+        id={FILES_ID}
         type="file"
         accept="image/*,video/*"
         multiple
@@ -77,7 +77,7 @@ export function MediaSquare() {
           aria-busy={busy}
           disabled={busy}
           className={styles.square}
-          onClick={() => (hasMouse() ? setChoosing(true) : input.current?.click())}
+          onClick={() => (hasMouse() ? setChoosing(true) : openFiles())}
         >
           <Icon name="plus" />
           <span className={styles.label}>{LABEL}</span>
@@ -95,7 +95,7 @@ export function MediaSquare() {
           <Icon name="images" />
           Drag and drop here
         </div>
-        <Button variant="primary" onClick={() => input.current?.click()}>
+        <Button variant="primary" onClick={openFiles}>
           Choose files
         </Button>
       </Dialog>

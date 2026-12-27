@@ -1,6 +1,7 @@
 import { type RefObject, useEffect } from 'react'
 import { pickBall } from '@/features/tree/pickBall'
 import { type Spin, stage } from '@/features/tree/stage'
+import { openFiles } from './openFiles'
 import { startPhotoDrag } from './photoDrag'
 import { useOrnaments } from './store'
 
@@ -25,6 +26,7 @@ interface Press {
  * - drag the tree to turn it
  * - drag a ball to hang it somewhere else
  * - click a ball to enlarge it, click anywhere else to put it back
+ * - click any ball of an empty tree to choose the first photos
  * - drag the enlarged ball sideways to spin it
  * - after pressing swap, drag the highlighted ball to carry its photo to another one
  * - swipe sideways on a touchpad to turn the tree, or the enlarged ball
@@ -35,6 +37,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     if (!element) return
     let press: Press | null = null
     let last = { x: 0, time: 0 }
+    let wantsFiles = false
 
     const store = () => useOrnaments.getState()
     const at = (event: PointerEvent) => pickBall(stage.balls, event.clientX, event.clientY)
@@ -49,6 +52,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
 
     const onDown = (event: PointerEvent) => {
       if (press || event.button !== 0) return
+      wantsFiles = false
       const ball = at(event)
       press = { id: event.pointerId, x: event.clientX, y: event.clientY, ball, grip: { x: 0, y: 0 }, turning: null }
       // Touching something that spins catches it.
@@ -139,14 +143,22 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       }
       if (event.type === 'pointercancel') return
 
-      const { swapFrom, swap, setSwapFrom, setOpen, setDropTarget } = store()
+      const { slots, busy, swapFrom, swap, setSwapFrom, setOpen, setDropTarget } = store()
       if (swapFrom !== null) {
         if (ball !== null && ball !== swapFrom) swap(swapFrom, ball)
         setSwapFrom(null)
         setDropTarget(null)
+      } else if (slots.length === 0) {
+        wantsFiles = ball !== null && !busy
       } else {
         setOpen(ball)
       }
+    }
+
+    // The click comes right after the finger lifts. Every browser lets a click open the files.
+    const onClick = () => {
+      if (wantsFiles) openFiles()
+      wantsFiles = false
     }
 
     const onWheel = (event: WheelEvent) => {
@@ -178,6 +190,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     }
 
     element.addEventListener('pointerdown', onDown)
+    element.addEventListener('click', onClick)
     element.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
@@ -185,6 +198,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     window.addEventListener('keydown', onKey)
     return () => {
       element.removeEventListener('pointerdown', onDown)
+      element.removeEventListener('click', onClick)
       element.removeEventListener('wheel', onWheel)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)

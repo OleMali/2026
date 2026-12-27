@@ -4,7 +4,6 @@ import { SegmentedControl } from '@/components/SegmentedControl'
 import { ExportButtons } from '@/features/export/ExportButtons'
 import { MusicButton } from '@/features/music/MusicButton'
 import { MusicPanel } from '@/features/music/MusicPanel'
-import { SongChip } from '@/features/music/SongChip'
 import { AddMediaButton } from '@/features/ornaments/AddMediaButton'
 import { BallActions } from '@/features/ornaments/BallActions'
 import { BallTitle } from '@/features/ornaments/BallTitle'
@@ -65,8 +64,6 @@ export function HomePage() {
           {notice}
         </p>
       </header>
-
-      <SongChip uri={track} open={musicOpen} onClick={toggleMusic} className={styles.song} />
 
       <div ref={frame} className={styles.stage} />
       <PhotoList />
