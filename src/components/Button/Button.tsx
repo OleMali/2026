@@ -4,8 +4,9 @@ import styles from './Button.module.css'
 
 export interface ButtonProps extends ComponentProps<'button'> {
   variant?: 'primary' | 'secondary'
+  size?: 'medium' | 'large'
 }
 
-export function Button({ variant = 'secondary', className, type = 'button', ...props }: ButtonProps) {
-  return <button type={type} className={clsx(styles.button, styles[variant], className)} {...props} />
+export function Button({ variant = 'secondary', size = 'medium', className, type = 'button', ...props }: ButtonProps) {
+  return <button type={type} className={clsx(styles.button, styles[variant], size === 'large' && styles.large, className)} {...props} />
 }

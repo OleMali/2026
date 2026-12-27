@@ -22,6 +22,7 @@ export function useTitle({ id, title: saved = '' }: Media) {
     () => () => {
       useOrnaments.getState().setTitle(id, latest.current)
       stage.dots = null
+      stage.typing = false
     },
     [id],
   )
@@ -33,5 +34,14 @@ export function useTitle({ id, title: saved = '' }: Media) {
     return twice
   }
 
-  return { title, setTitle, isDoubleClick }
+  /** On touch screens the ball and its title move to the middle of what the keyboard leaves free. */
+  const onFocus = () => {
+    stage.typing = matchMedia('(pointer: coarse)').matches
+    if (stage.typing) stage.zoomingOut = true
+  }
+  const onBlur = () => {
+    stage.typing = false
+  }
+
+  return { title, setTitle, isDoubleClick, onFocus, onBlur }
 }

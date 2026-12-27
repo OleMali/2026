@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { stage } from '@/features/tree/stage'
+import { unzoom } from '@/features/tree/zoomView'
 import type { Media } from './slots'
 import styles from './TitleRows.module.css'
 import { rowsPose, rowsWidth } from './rowsPose'
@@ -17,11 +18,13 @@ export interface TitleRowsProps {
 /** The title of the enlarged photo in straight rows under its ball. */
 export function TitleRows({ slot, media }: TitleRowsProps) {
   const box = useRef<HTMLDivElement>(null)
-  const { title, setTitle, isDoubleClick } = useTitle(media)
+  const { title, setTitle, isDoubleClick, onFocus, onBlur } = useTitle(media)
 
   useBallFrame(slot, (ball) => {
     const element = box.current!
-    element.style.maxWidth = `${rowsWidth(ball, window.innerWidth) / SCALE}px`
+    // Measured without the pinch, so zooming in never moves words to another row.
+    const normal = { ...ball, ...unzoom(ball, stage.pinch), radius: ball.radius / stage.pinch.zoom }
+    element.style.maxWidth = `${rowsWidth(normal, window.innerWidth) / SCALE}px`
     const size = { width: element.offsetWidth * SCALE, height: element.offsetHeight * SCALE }
     const { x, y, dots } = rowsPose(ball, stage.outline, size)
     element.style.transform = `translate(${ball.x + x}px, ${ball.y + y}px) scale(${SCALE})`
@@ -43,6 +46,8 @@ export function TitleRows({ slot, media }: TitleRowsProps) {
         enterKeyHint="done"
         value={title}
         onChange={(event) => setTitle(event.target.value.replace(/\n/g, ' '))}
+        onFocus={onFocus}
+        onBlur={onBlur}
         onClick={(event) => isDoubleClick(event.timeStamp) && event.currentTarget.select()}
         onKeyDown={(event) => {
           if (event.key !== 'Enter' || event.nativeEvent.isComposing) return

@@ -6,7 +6,7 @@ import type { Media } from '@/features/ornaments/slots'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { readToken } from '@/tokens/readToken'
 import type { BallPosition } from './ballLayout'
-import { OPEN_SCALE, OPEN_TURN, openPosition, restingTurn } from './ballPose'
+import { OPEN_TURN, openPosition, restingTurn } from './ballPose'
 import { BallShadow } from './BallShadow'
 import { BALL_RADIUS } from './envelope'
 import type { BallGeometry } from './flatBall'
@@ -72,16 +72,18 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
     const carried = stage.carried?.slot === slot ? stage.carried.place : null
     const spot = carried ? hangAt(carried, BALL_RADIUS * size) : position
 
-    const scale = open ? OPEN_SCALE : raised ? size * 1.25 : size
-    ball.scale.setScalar(MathUtils.damp(ball.scale.x, scale, speed, delta))
+    let scale = raised ? size * 1.25 : size
     if (open) {
       const bottom = stage.rect.top + stage.rect.height
       const room = { height: screen.height, bottom }
-      openPosition(place, position, stage.rotation, camera as PerspectiveCamera, room, stage.titleLayout)
+      const free = stage.typing ? window.visualViewport : null
+      const typing = free && { top: free.offsetTop, height: free.height, header: stage.rect.top }
+      scale = openPosition(place, position, stage.rotation, camera as PerspectiveCamera, room, typing, stage.titleLayout)
     } else {
       const lift = (carried ? CARRY_LIFT : LIFT + (media?.place?.layer ?? 0) * LAYER) * BALL_RADIUS * size
       place.set(spot.x - Math.sin(stage.rotation) * lift, spot.y, spot.z + Math.cos(stage.rotation) * lift)
     }
+    ball.scale.setScalar(MathUtils.damp(ball.scale.x, scale, speed, delta))
     // A carried ball keeps up with the finger.
     ball.position.lerp(place, carried ? 1 - Math.exp(-40 * delta) : ease)
 

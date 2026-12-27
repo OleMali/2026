@@ -13,10 +13,12 @@ type Clip = { status: 'filming' } | { status: 'ready'; file: File; url: string }
 export interface ExportButtonsProps {
   /** Written on the video. */
   title: string
+  /** What the signature under a shared video calls this website. */
+  site: string
 }
 
 /** Share and download. Both film the tree and show the clip before it goes anywhere. */
-export function ExportButtons({ title }: ExportButtonsProps) {
+export function ExportButtons({ title, site }: ExportButtonsProps) {
   const [clip, setClip] = useState<Clip | null>(null)
   const [sharing, setSharing] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -86,9 +88,9 @@ export function ExportButtons({ title }: ExportButtonsProps) {
           {clip?.status === 'failed' && <p role="alert">This browser couldn't make an MP4. Try Chrome or Safari.</p>}
         </div>
         {sharing ? (
-          <ShareOptions title={title} file={file} />
+          <ShareOptions title={title} site={site} filming={clip?.status === 'filming'} file={file} />
         ) : (
-          <Button variant="primary" disabled={!file} onClick={() => file && downloadBlob(file, file.name)}>
+          <Button variant="primary" size="large" disabled={!file} onClick={() => file && downloadBlob(file, file.name)}>
             Save MP4
           </Button>
         )}

@@ -1,5 +1,6 @@
+import { typingPose } from '@/features/tree/ballPose'
 import { hangAt, layerAt, placeUnder } from '@/features/tree/hang'
-import { covers, viewFor, WHOLE } from '@/features/tree/zoomView'
+import { covers, unzoom, viewFor, WHOLE, zoomAt } from '@/features/tree/zoomView'
 import { sharpRatio } from '@/features/tree/sharpness'
 import { describe, expect, it } from 'vitest'
 import { parseSpotifyLink } from '@/features/music/parseSpotifyLink'
@@ -15,7 +16,7 @@ import {
 } from '@/features/ornaments/slots'
 import { useOrnaments } from '@/features/ornaments/store'
 import { layoutTitle } from '@/features/ornaments/titleLine'
-import { shareLinks } from '@/features/export/shareLinks'
+import { postLinks, signature } from '@/features/export/shareLinks'
 import { rowsPose, rowsWidth } from '@/features/ornaments/rowsPose'
 import { ballLayout, ballRadius } from '@/features/tree/ballLayout'
 import { clipLayout } from '@/features/tree/clipLayout'
@@ -152,13 +153,13 @@ describe('titleTrack', () => {
   })
 })
 
-describe('shareLinks', () => {
-  it('puts the whole address into every link', () => {
+describe('postLinks', () => {
+  it('fills in the signature with the whole address', () => {
     const url = 'https://example.com/2026/'
-    const { whatsapp, x, bluesky } = shareLinks('My 2026', url)
-    expect(new URL(whatsapp).searchParams.get('text')).toBe(`My 2026 ${url}`)
-    expect(new URL(x).searchParams.get('url')).toBe(url)
-    expect(new URL(bluesky).searchParams.get('text')).toBe(`My 2026 ${url}`)
+    const text = signature('2026 in your memories', url)
+    expect(text).toBe(`Created in 2026 in your memories: ${url}`)
+    const { whatsapp, x, bluesky } = postLinks(text)
+    for (const link of [whatsapp, x, bluesky]) expect(new URL(link).searchParams.get('text')).toBe(text)
   })
 })
 
@@ -306,6 +307,35 @@ describe('viewFor', () => {
       expect(view.x).toBeGreaterThanOrEqual(0)
       expect(view.x + page.width / view.zoom).toBeLessThanOrEqual(page.width + 0.001)
     }
+  })
+})
+
+describe('typingPose', () => {
+  it('puts the ball and its title in the middle of what the keyboard leaves free', () => {
+    const { y, fit } = typingPose({ top: 0, height: 480 }, 0, 80, 'curve')
+    expect(fit).toBe(1)
+    expect(y - 80 * 1.4).toBeCloseTo(480 - (y + 80 + 44))
+  })
+  it('shrinks the ball rather than hide any of it, also after the page scrolled', () => {
+    const { y, fit } = typingPose({ top: 100, height: 200 }, 90, 80, 'rows')
+    expect(fit).toBeLessThan(1)
+    expect(y - 80 * 1.4 * fit).toBeGreaterThanOrEqual(100)
+    expect(y + 80 * fit + 64).toBeLessThanOrEqual(300)
+  })
+})
+
+describe('zoomAt', () => {
+  const page = { width: 400, height: 800 }
+  it('keeps what is under the fingers under them', () => {
+    const [from, to] = [{ x: 150, y: 300 }, { x: 170, y: 320 }]
+    const view = zoomAt(WHOLE, from, to, 2, page)
+    expect(unzoom(to, view)).toEqual(from)
+  })
+  it('never shows anything past the page, and pinching back gives the whole of it', () => {
+    const corner = zoomAt(WHOLE, { x: 0, y: 0 }, { x: 300, y: 300 }, 2, page)
+    expect(corner).toEqual({ x: 0, y: 0, zoom: 2 })
+    const close = zoomAt(WHOLE, { x: 390, y: 790 }, { x: 390, y: 790 }, 3, page)
+    expect(zoomAt(close, { x: 200, y: 400 }, { x: 200, y: 400 }, 0.5, page)).toEqual(WHOLE)
   })
 })
 

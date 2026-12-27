@@ -98,7 +98,7 @@ export function MediaSquare() {
           <Icon name="images" />
           Drag and drop here
         </div>
-        <Button variant="primary" onClick={openFiles}>
+        <Button variant="primary" size="large" onClick={openFiles}>
           Choose files
         </Button>
       </Dialog>

@@ -35,7 +35,7 @@ function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
   const text = useRef<SVGTextElement>(null)
   const ruler = useRef<SVGTextElement>(null)
   const cursor = useRef<SVGLineElement>(null)
-  const { title, setTitle, isDoubleClick } = useTitle(media)
+  const { title, setTitle, isDoubleClick, onFocus, onBlur } = useTitle(media)
   const [focused, setFocused] = useState(false)
 
   /** Pixels from the start of the title to a character, at full size. */
@@ -98,8 +98,14 @@ function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
         enterKeyHint="done"
         value={title}
         onChange={(event) => setTitle(event.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onFocus={() => {
+          setFocused(true)
+          onFocus()
+        }}
+        onBlur={() => {
+          setFocused(false)
+          onBlur()
+        }}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur()
         }}

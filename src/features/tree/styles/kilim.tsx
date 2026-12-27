@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { DoubleSide } from 'three'
 import { readToken } from '@/tokens/readToken'
 import { radiusAt, STAR, TREE } from '../envelope'
+import { ONE_STEP_DARKER } from './darker'
 import { serrated } from './outlines'
 import { PatternMaterial } from './PatternMaterial'
 import { flatStar } from './starShapes'
@@ -45,6 +46,8 @@ const STEP = (TREE.height - TREE.base) / TIERS
 const OVERLAP = 0.12
 const FRINGE = 0.11
 const BRIGHTNESS = 0.7
+/** The tree is a step darker than its balls. */
+const TREE_BRIGHTNESS = BRIGHTNESS * ONE_STEP_DARKER
 
 /** Three layers of felt, the smallest in front. The same from behind. */
 const FELT = [
@@ -80,7 +83,7 @@ function Tree() {
             <mesh position-y={bottom + tall / 2}>
               <cylinderGeometry args={[upper, lower, tall, 96]} />
               <PatternMaterial
-                brightness={BRIGHTNESS}
+                brightness={TREE_BRIGHTNESS}
                 attach="material-0"
                 map={drawnTexture('kilim', draw, { width, height, repeat: [repeat, 1] })}
               />
@@ -91,6 +94,7 @@ function Tree() {
               <cylinderGeometry args={[lower, lower + 0.02, FRINGE, 96, 1, true]} />
               <meshStandardMaterial
                 map={drawnTexture('kilim-fringe', fringe(color('cream')), { repeat: [Math.round(lower * 8), 1] })}
+                color={[ONE_STEP_DARKER, ONE_STEP_DARKER, ONE_STEP_DARKER]}
                 alphaTest={0.4}
                 side={DoubleSide}
                 roughness={0.9}
@@ -100,7 +104,7 @@ function Tree() {
         )
       })}
       <Star />
-      <Trunk />
+      <Trunk brightness={ONE_STEP_DARKER} />
     </>
   )
 }

@@ -81,7 +81,7 @@ export function HomePage() {
         <AddMediaButton />
         <SegmentedControl label="Tree style" options={treeOptions} value={treeStyle} onChange={setTreeStyle} />
         <MusicButton open={musicOpen} onClick={toggleMusic} />
-        <ExportButtons title={content.videoTitle} />
+        <ExportButtons title={content.videoTitle} site={`${content.title} ${content.subtitle}`} />
         <UndoButton />
       </Glass>
     </main>

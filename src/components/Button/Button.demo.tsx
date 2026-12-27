@@ -5,6 +5,9 @@ export default function Demo() {
     <>
       <Button variant="primary">Primary</Button>
       <Button>Secondary</Button>
+      <Button variant="primary" size="large">
+        Large
+      </Button>
       <Button disabled>Disabled</Button>
     </>
   )

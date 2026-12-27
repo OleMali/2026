@@ -80,6 +80,13 @@
   color: var(--fg);
 }
 
+/* Phones: a little higher, clear of the toolbar. */
+@media (max-width: 30rem) {
+  .stage {
+    transform: translateY(calc(var(--space-4) * -1));
+  }
+}
+
 /* The smallest phones: eight buttons in a row need every pixel. */
 @media (max-width: 23rem) {
   .toolbar {

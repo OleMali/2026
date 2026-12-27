@@ -1,6 +1,7 @@
 import { type RefObject, useEffect } from 'react'
 import { pickBall } from '@/features/tree/pickBall'
 import { type Spin, stage } from '@/features/tree/stage'
+import { zoomAt } from '@/features/tree/zoomView'
 import { openFiles } from './openFiles'
 import { startPhotoDrag } from './photoDrag'
 import { useOrnaments } from './store'
@@ -30,6 +31,7 @@ interface Press {
  * - after Ctrl+A, click anywhere to let go of the selection
  * - drag the enlarged ball sideways to spin it
  * - after pressing swap, drag the highlighted ball to carry its photo to another one
+ * - pinch to look closer, and move both fingers to look around
  * - swipe sideways on a touchpad to turn the tree, or the enlarged ball
  */
 export function useStageGestures(ref: RefObject<HTMLElement | null>) {
@@ -39,6 +41,10 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     let press: Press | null = null
     let last = { x: 0, time: 0 }
     let wantsFiles = false
+    /** Fingers on the tree, by pointer id. */
+    const fingers = new Map<number, { x: number; y: number }>()
+    /** Stays true until every finger is up, so the last one to lift doesn't tap or turn anything. */
+    let pinching = false
 
     const store = () => useOrnaments.getState()
     const at = (event: PointerEvent) => pickBall(stage.balls, event.clientX, event.clientY)
@@ -51,7 +57,47 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       else setHovered(open === null ? ball : null)
     }
 
+    /** A second finger landed: whatever the first one started doesn't count. */
+    const startPinch = () => {
+      pinching = true
+      wantsFiles = false
+      stage.zoomingOut = false
+      if (!press) return
+      const { turning } = press
+      press = null
+      stage.dragging = false
+      stage.velocity = 0
+      if (turning === 'place') {
+        stage.carried = null
+        store().setHovered(null)
+      } else if (turning && turning !== 'tree') {
+        turning.held = false
+        turning.velocity = 0
+      }
+    }
+
+    /** Where the first two fingers are together, and how far apart. */
+    const spread = () => {
+      const [a, b] = [...fingers.values()]
+      if (!a || !b) return null
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, apart: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
+    }
+
+    const movePinch = (event: PointerEvent) => {
+      const before = spread()
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      const after = spread()
+      if (!before || !after) return
+      const zoom = (stage.pinch.zoom * after.apart) / before.apart
+      stage.pinch = zoomAt(stage.pinch, before, after, zoom, { width: element.clientWidth, height: element.clientHeight })
+    }
+
     const onDown = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+        if (fingers.size > 1) startPinch()
+        if (pinching) return
+      }
       if (press || event.button !== 0) return
       wantsFiles = false
       const ball = at(event)
@@ -81,6 +127,8 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     }
 
     const onMove = (event: PointerEvent) => {
+      if (fingers.has(event.pointerId)) movePinch(event)
+      if (pinching) return
       if (!press) {
         if (event.pointerType === 'mouse' && event.target instanceof HTMLCanvasElement) hover(event)
         return
@@ -117,6 +165,12 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     }
 
     const onUp = (event: PointerEvent) => {
+      fingers.delete(event.pointerId)
+      if (pinching) {
+        pinching = fingers.size > 0
+        if (stage.pinch.zoom < 1.1) stage.zoomingOut = true // Nearly back is back.
+        return
+      }
       if (!press || event.pointerId !== press.id) return
       const { ball, turning } = press
       press = null
@@ -199,6 +253,15 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       }
     }
 
+    // An enlarged ball has its own place on the screen, so the whole screen has to be in view.
+    const stopWatching = useOrnaments.subscribe((now, before) => {
+      if (now.open !== null && now.open !== before.open) stage.zoomingOut = true
+    })
+    // Turning the phone changes what fits.
+    const onOrientation = () => {
+      stage.zoomingOut = true
+    }
+
     element.addEventListener('pointerdown', onDown)
     element.addEventListener('click', onClick)
     element.addEventListener('wheel', onWheel, { passive: false })
@@ -206,6 +269,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onUp)
     window.addEventListener('keydown', onKey)
+    window.addEventListener('orientationchange', onOrientation)
     return () => {
       element.removeEventListener('pointerdown', onDown)
       element.removeEventListener('click', onClick)
@@ -214,6 +278,8 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('orientationchange', onOrientation)
+      stopWatching()
     }
   }, [ref])
 }

@@ -22,6 +22,14 @@
   cursor: default;
 }
 
+/* The main action of a window, in the size iOS gives it: 50 points high, letters of 17. */
+.large {
+  width: 100%;
+  min-height: 3.125rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
 .primary {
   background: var(--action-bg);
   color: var(--action-fg);

@@ -4,6 +4,7 @@ import { ballRadius } from './ballLayout'
 import { fitCamera } from './fitCamera'
 import { placeUnder } from './hang'
 import { stage } from './stage'
+import { unzoom } from './zoomView'
 
 /** Radians per second. */
 const EDGE_TURN = 1.4
@@ -17,7 +18,7 @@ export function useCarriedBall() {
     if (!carried) return
     const size = ballRadius(useOrnaments.getState().slots.length)
     const camera = fitCamera(stage.rect, height)
-    const { place, beyond } = placeUnder(carried, { width, height, camera, rotation: stage.rotation }, size, size * CARRY_LIFT)
+    const { place, beyond } = placeUnder(unzoom(carried, stage.pinch), { width, height, camera, rotation: stage.rotation }, size, size * CARRY_LIFT)
     carried.place = place
     stage.rotation -= beyond * EDGE_TURN * Math.min(delta, 0.1)
   }, -1)

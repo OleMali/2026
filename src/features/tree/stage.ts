@@ -33,8 +33,14 @@ export const stage = {
   outline: [] as Outline,
   /** The part of the page that is drawn. Smaller than the page after zooming in. */
   view: WHOLE as View,
+  /** What two fingers zoomed in on. The interface stays as it is. */
+  pinch: WHOLE as View,
+  /** The zoom is on its way back to the whole tree. */
+  zoomingOut: false,
   /** How the title runs in the current style. */
   titleLayout: 'curve' as TitleLayout,
+  /** Someone types a title on a touch screen, so a keyboard covers part of the page. */
+  typing: false,
   /** The middle of the three dots next to the title, in pixels from the middle of the enlarged ball. */
   dots: null as { x: number; y: number } | null,
   /** Replaces `rect` while filming, when there is no interface to make room for. */

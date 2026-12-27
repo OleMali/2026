@@ -32,7 +32,7 @@ npm run dev
 ### Play with the balls
 
 - **Open a ball.** Click or tap it. It grows, comes forward, and turns a little. Click elsewhere or press Escape to put it back.
-- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the hexagon in Geometric: down one side and up the next. It stays visible under the ball on the tree. The letters are the same size on every ball, so a very long title can end in “…” there.
+- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the hexagon in Geometric: down one side and up the next. It stays visible under the ball on the tree. The letters are the same size on every ball, so a very long title can end in “…” there. On a phone, the photo and its title move to the middle of the space above the keyboard while you type.
 - **Spin it.** Open it, then drag it left or right. The picture is on both sides, and the ball always comes to rest facing you.
 - **Hang it somewhere else.** Without opening it, drag a ball anywhere on the tree. It stays where you let go, in front of any ball already there. Hold it past the side and the tree turns, so you can reach the back.
 
@@ -47,6 +47,7 @@ To start over, press Ctrl+A or ⌘A to select every ball, then press Delete all.
 ### Change the tree
 
 - **Turn it.** Drag anywhere that isn't a ball, or swipe sideways on a touchpad. It keeps the speed you let go with.
+- **Look closer.** On a touch screen, spread two fingers on the tree or on an open photo. Move both fingers to look around, and pinch back to see the whole tree again.
 - **Pick a style.** Foil, Kilim, Pixel, or Geometric. Each has its own colors, pattern, shape of ball, and star on top. Your photos stay where they are.
 
 ### Put a song on
@@ -57,7 +58,7 @@ To start over, press Ctrl+A or ⌘A to select every ball, then press Delete all.
 ### Keep it and share it
 
 - **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too.
-- **Share it.** Copy link, WhatsApp, X, and Bluesky share the address of the site. Instagram shares the video, through your phone's share sheet. On a computer, it saves the video for you to post. Embed copies the code that shows the site on another page.
+- **Share it.** WhatsApp, Instagram, X, and Bluesky get the video itself, signed “Created in 2026 in your memories” with a link to the site. On a phone, the share sheet opens and you pick the app there. On a computer, the video is saved and the app opens, so you add the video to your post. The signature is copied too, for apps that leave it out. Copy link copies the address of the site. Embed copies the code that shows the site on another page.
 
 ### Change your mind
 

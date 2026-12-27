@@ -1,3 +1,8 @@
+interface Point {
+  x: number
+  y: number
+}
+
 interface Box {
   x: number
   y: number
@@ -30,6 +35,20 @@ export function viewFor(visible: Box, page: { width: number; height: number }): 
     zoom,
   }
 }
+
+/** Close enough to look into a photo, before its pixels show. */
+const MOST_ZOOM = 5
+
+/** The view after a pinch: what was under `from` is now under `to`. It never shows anything past the page. */
+export function zoomAt(view: View, from: Point, to: Point, zoom: number, page: { width: number; height: number }): View {
+  const next = Math.min(MOST_ZOOM, Math.max(1, zoom))
+  const place = (start: number, before: number, after: number, size: number) =>
+    Math.min(Math.max(start + before / view.zoom - after / next, 0), size - size / next)
+  return { x: place(view.x, from.x, to.x, page.width), y: place(view.y, from.y, to.y, page.height), zoom: next }
+}
+
+/** Where a point on the screen would be without the zoom. */
+export const unzoom = ({ x, y }: Point, view: View) => ({ x: view.x + x / view.zoom, y: view.y + y / view.zoom })
 
 export const covers = (view: View, visible: Box, page: { width: number; height: number }) =>
   view.x <= visible.x + 1 &&
