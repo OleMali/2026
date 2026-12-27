@@ -18,13 +18,13 @@ import { useOrnaments } from '@/features/ornaments/store'
 import { layoutTitle } from '@/features/ornaments/titleLine'
 import { postLinks, signature } from '@/features/export/shareLinks'
 import { rowsPose, rowsWidth } from '@/features/ornaments/rowsPose'
-import { ballLayout, ballRadius } from '@/features/tree/ballLayout'
+import { ballLayout, ballRadius, treeWidth } from '@/features/tree/ballLayout'
 import { clipLayout } from '@/features/tree/clipLayout'
 import { hexagon, inset, outwardOf, pixelated, serrated } from '@/features/tree/styles/outlines'
-import { BOUNDS, radiusAt } from '@/features/tree/envelope'
+import { BOUNDS, radiusAt, STAR } from '@/features/tree/envelope'
 import { wrapRows } from '@/features/tree/drawTitle'
 import { CLOSER, titleTrack } from '@/features/tree/titleTrack'
-import { fitCamera, FOV } from '@/features/tree/fitCamera'
+import { fitCamera, FOV, type StageRect } from '@/features/tree/fitCamera'
 import { pickBall } from '@/features/tree/pickBall'
 import { parseTokens } from '@/tokens/parseTokens'
 
@@ -273,6 +273,16 @@ describe('fitCamera', () => {
     expect(bottom).toBeLessThanOrEqual(stage.top + stage.height + 0.01)
     expect(BOUNDS.width * pixelsPerWorld).toBeLessThanOrEqual(stage.width + 0.01)
   })
+  it('puts the star at the top of the stage on phones, and still fits the tree', () => {
+    for (const [height, count] of [[600, 1], [600, 50], [400, 20]] as const) {
+      const stage: StageRect = { top: 100, width: 367, height, fromTop: true }
+      const { distance, y } = fitCamera(stage, 812, treeWidth(count))
+      const pixelsPerWorld = 812 / (2 * distance * Math.tan((FOV * Math.PI) / 360))
+      expect(812 / 2 - (STAR.y + STAR.radius - y) * pixelsPerWorld).toBeCloseTo(100)
+      expect(812 / 2 + y * pixelsPerWorld).toBeLessThanOrEqual(100 + height)
+      expect(treeWidth(count) * pixelsPerWorld).toBeLessThanOrEqual(367.01)
+    }
+  })
 })
 
 describe('clipLayout', () => {
@@ -342,6 +352,11 @@ describe('zoomAt', () => {
     const [from, to] = [{ x: 150, y: 300 }, { x: 170, y: 320 }]
     const view = zoomAt(WHOLE, from, to, 2, page)
     expect(unzoom(to, view)).toEqual(from)
+  })
+  it('scrolls with one finger at the same zoom, and stops at the edge', () => {
+    const view = zoomAt(WHOLE, { x: 200, y: 400 }, { x: 200, y: 400 }, 2, page)
+    expect(zoomAt(view, { x: 100, y: 100 }, { x: 60, y: 140 }, 2, page)).toEqual({ x: 120, y: 180, zoom: 2 })
+    expect(zoomAt(view, { x: 0, y: 0 }, { x: 9999, y: 0 }, 2, page).x).toBe(0)
   })
   it('never shows anything past the page, and pinching back gives the whole of it', () => {
     const corner = zoomAt(WHOLE, { x: 0, y: 0 }, { x: 300, y: 300 }, 2, page)

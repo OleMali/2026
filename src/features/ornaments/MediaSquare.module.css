@@ -1,8 +1,8 @@
 .square {
   position: absolute;
   z-index: 1;
-  bottom: calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px)); /* Level with the toolbar's buttons. */
-  left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px))); /* Level with the toolbar's buttons. */
+  left: var(--panel-left, calc(var(--space-4) + env(safe-area-inset-left, 0px)));
   display: grid;
   place-items: center;
   width: var(--control-size);

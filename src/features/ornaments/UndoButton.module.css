@@ -16,6 +16,15 @@
   }
 }
 
+/* The toolbar is a column there. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .undo {
+    right: auto;
+    bottom: 0;
+    left: calc(100% + var(--space-2));
+  }
+}
+
 @starting-style {
   .undo {
     opacity: 0;

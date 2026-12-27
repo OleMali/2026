@@ -47,17 +47,18 @@ To start over, press Ctrl+A or ⌘A to select every ball, then press Delete all.
 ### Change the tree
 
 - **Turn it.** Drag anywhere that isn't a ball, or swipe sideways on a touchpad. It keeps the speed you let go with.
-- **Look closer.** On a touch screen, spread two fingers on the tree or on an open photo. Move both fingers to look around, and pinch back to see the whole tree again.
+- **Look closer.** On a touch screen, spread two fingers on the tree or on an open photo. Then drag with one finger to look around, like scrolling. Pinch back to see the whole tree again.
 - **Pick a style.** Foil, Kilim, Pixel, or Geometric. Each has its own colors, pattern, shape of ball, and star on top. Your photos stay where they are.
 
 ### Put a song on
 
 - **Stop and restart.** The record in the toolbar spins while music plays. Press it to stop. Press it again to start the song over.
 - **Choose your own.** Pressing the record also opens a panel at the bottom left. Paste any Spotify link there and press Add.
+- **Use your own file.** In the same panel, press Add your own song and pick an audio file of up to 10 minutes. It plays instead of Spotify, stays in your browser like your photos, and is heard in the video you download.
 
 ### Keep it and share it
 
-- **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too.
+- **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too, and the first seconds of your own song if you added one.
 - **Share it.** WhatsApp, Instagram, X, and Bluesky get the video itself, signed “Created in 2026 in your memories” with a link to the site. On a phone, the share sheet opens and you pick the app there. On a computer, the video is saved and the app opens, so you add the video to your post. The signature is copied too, for apps that leave it out. Copy link copies the address of the site. Embed copies the code that shows the site on another page.
 
 ### Change your mind
@@ -82,7 +83,7 @@ src/
   features/
     tree/             The 3D scene: styles, balls, garland, snow, camera
     ornaments/        Photos: adding, storing, swapping, deleting
-    music/            Spotify player and link parsing
+    music/            Spotify player, link parsing, and your own song
     export/           The MP4: preview, share, and download
   pages/              Puts features together. One folder per HTML page.
   assets/             icons/, logo/, illustrations/
@@ -142,9 +143,9 @@ npm run thumbnail -- path/to/tree.png
 ## Good to know
 
 - **A link opens an empty tree.** Your photos stay in your browser, so to show someone your own tree, send the video.
-- **The video has no sound.** Spotify's player doesn't let a page record its music.
+- **Spotify songs aren't in the video.** Spotify's player doesn't let a page record its music. Your own audio file is.
 - **The video needs a browser that can encode it.** If yours can't, the app says so.
-- **Music starts on your first tap or key press.** Browsers block sound before that.
+- **Music starts with the page, if your browser allows it.** Most block sound until your first tap or key press, and it starts then.
 - **Spotify decides how much you hear.** Without being logged in to Spotify, you usually get a preview.
 - **The glass bends light in Chrome and Edge.** Safari and Firefox can't do that yet, so they get a blur.
 - **HEIC photos open in Safari.** Most other browsers can't read them, and the app tells you when that happens.
@@ -161,7 +162,7 @@ npm run thumbnail -- path/to/tree.png
 
 ## Built with
 
-[React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Base UI](https://base-ui.com), [Zustand](https://zustand.docs.pmnd.rs), [Mediabunny](https://mediabunny.dev), and [Vite](https://vite.dev). Icons are from [Phosphor](https://phosphoricons.com), bold weight (MIT). Titles are set in [Inter](https://rsms.me/inter/) (OFL).
+[React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Base UI](https://base-ui.com), [Zustand](https://zustand.docs.pmnd.rs), [Mediabunny](https://mediabunny.dev) with its AAC encoder (MPL-2.0, contains [FFmpeg](https://ffmpeg.org) under LGPL-2.1), and [Vite](https://vite.dev). Icons are from [Phosphor](https://phosphoricons.com), bold weight (MIT). Titles are set in [Inter](https://rsms.me/inter/) (OFL), the credit in [Caveat](https://github.com/googlefonts/caveat) (OFL).
 
 ## Author and license
 

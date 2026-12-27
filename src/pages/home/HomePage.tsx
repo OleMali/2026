@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Credit } from '@/components/Credit'
 import { Glass } from '@/components/Glass'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { ExportButtons } from '@/features/export/ExportButtons'
@@ -29,6 +30,7 @@ export function HomePage() {
   const { treeStyle, track, setTreeStyle, setTrack } = usePreferences()
   const { titleLayout } = treeStyles.find(({ value }) => value === treeStyle)!
   const notice = useOrnaments((state) => state.notice)
+  const isOpen = useOrnaments((state) => state.open !== null)
   const [musicOpen, setMusicOpen] = useState(false)
   const closeMusic = useCallback(() => setMusicOpen(false), [])
   const toggleMusic = () => {
@@ -45,7 +47,8 @@ export function HomePage() {
     const element = frame.current!
     const measure = () => {
       const { top, width, height } = element.getBoundingClientRect()
-      stage.rect = { top, width, height }
+      const fromTop = getComputedStyle(element).getPropertyValue('--tree-from-top').trim() === '1'
+      stage.rect = { top, width, height, fromTop }
     }
     const observer = new ResizeObserver(measure)
     observer.observe(element)
@@ -54,7 +57,7 @@ export function HomePage() {
   }, [])
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-open={isOpen || undefined}>
       <div ref={canvas} className={styles.canvas}>
         <TreeCanvas treeStyle={treeStyle} />
       </div>
@@ -85,9 +88,7 @@ export function HomePage() {
         <UndoButton />
       </Glass>
 
-      <a className={styles.credit} href={content.credit.url} target="_blank" rel="noopener">
-        {content.credit.text}
-      </a>
+      <Credit lines={content.credit.lines} href={content.credit.url} className={styles.credit} />
     </main>
   )
 }

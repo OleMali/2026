@@ -5,7 +5,7 @@ import { inset, type Outline, outwardOf } from './styles/outlines'
 
 const HALF = 0.025 // Half the thickness.
 /** In ball radii. It covers the edge of the photo, so the ball stays as big as it is. */
-const RIM = 0.02
+const RIM = 0.04
 
 export interface BallGeometry {
   /** Two faces, back to back. Each shows the picture as it is, cropped to the outline. */

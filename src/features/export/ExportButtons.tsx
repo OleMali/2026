@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/Button'
 import { Dialog } from '@/components/Dialog'
 import { IconButton } from '@/components/IconButton'
+import { decodeSong } from '@/features/music/decodeSong'
+import { useSong } from '@/features/music/song'
 import { useOrnaments } from '@/features/ornaments/store'
 import { stage } from '@/features/tree/stage'
+import { CLIP_LENGTH } from '@/features/tree/useRecorder'
 import { downloadBlob } from '@/lib/downloadBlob'
 import styles from './ExportButtons.module.css'
 import { ShareOptions } from './ShareOptions'
 
-type Clip = { status: 'filming' } | { status: 'ready'; file: File; url: string } | { status: 'failed' }
+type Clip = { status: 'filming' } | { status: 'ready'; file: File; url: string; sound: boolean } | { status: 'failed' }
 
 export interface ExportButtonsProps {
   /** Written on the video. */
@@ -39,10 +42,13 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
         await new Promise((resolve) => setTimeout(resolve, 100))
         signal.throwIfAborted()
       }
-      const blob = await stage.record({ title, signal, onProgress: setProgress })
+      const { song } = useSong.getState()
+      const sound = song ? await decodeSong(song.blob, CLIP_LENGTH) : null
+      signal.throwIfAborted()
+      const blob = await stage.record({ title, sound, signal, onProgress: setProgress })
       if (signal.aborted) return
       const file = new File([blob], '2026.mp4', { type: blob.type })
-      setClip({ status: 'ready', file, url: URL.createObjectURL(file) })
+      setClip({ status: 'ready', file, url: URL.createObjectURL(file), sound: sound !== null })
     } catch (error) {
       if (signal.aborted) return
       console.error(error)
@@ -84,7 +90,10 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
               <progress value={progress} />
             </label>
           )}
-          {clip?.status === 'ready' && <video src={clip.url} autoPlay loop muted playsInline className={styles.video} />}
+          {clip?.status === 'ready' && (
+            // Browsers only start it by themselves without sound. The controls turn it on.
+            <video src={clip.url} autoPlay loop muted playsInline controls={clip.sound} className={styles.video} />
+          )}
           {clip?.status === 'failed' && <p role="alert">This browser couldn't make an MP4. Try Chrome or Safari.</p>}
         </div>
         {sharing ? (

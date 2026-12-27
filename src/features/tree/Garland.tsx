@@ -18,7 +18,7 @@ const vertexShader = /* glsl */ `
     vec4 view = modelViewMatrix * vec4(position, 1.0);
     glow = 0.65 + 0.35 * sin(time * (0.8 + seed) + seed * 40.0);
     gl_Position = projectionMatrix * view;
-    gl_PointSize = 0.42 * pixelsPerUnit / -view.z;
+    gl_PointSize = 0.62 * pixelsPerUnit / -view.z;
   }
 `
 
@@ -27,10 +27,13 @@ const fragmentShader = /* glsl */ `
   varying float glow;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
-    float bulb = smoothstep(0.28, 0.2, d);
-    float halo = pow(max(1.0 - d, 0.0), 3.0) * 0.55;
-    gl_FragColor = vec4(mix(color, vec3(1.0), bulb * 0.35), (bulb + halo) * glow);
+    // Bright in the middle, then it fades away. Nowhere does it have an edge.
+    float bulb = exp(-d * d * 48.0);
+    float halo = exp(-d * d * 9.0) * (1.0 - smoothstep(0.6, 1.0, d)) * 0.42;
+    gl_FragColor = vec4(mix(color, vec3(1.0), bulb * 0.6), 1.0);
     #include <colorspace_fragment>
+    // The bulb covers what is behind it. Its glow mostly adds light, or it would look like fog.
+    gl_FragColor = vec4(gl_FragColor.rgb * (bulb + halo), bulb + halo * 0.4) * glow;
   }
 `
 
@@ -81,6 +84,7 @@ export function Garland() {
         <shaderMaterial
           args={[{ uniforms, vertexShader, fragmentShader }]}
           transparent
+          premultipliedAlpha
           depthWrite={false}
         />
       </points>

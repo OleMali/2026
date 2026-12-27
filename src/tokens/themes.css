@@ -19,7 +19,7 @@
   --scene-shadow: var(--color-pixel-shadow);
   --scene-highlight: var(--color-pixel-sky);
   --scene-wire: var(--color-pixel-gray);
-  --scene-light: var(--color-pixel-white);
+  --scene-light: var(--color-pixel-warm);
   --scene-snow: var(--color-pixel-white);
 }
 

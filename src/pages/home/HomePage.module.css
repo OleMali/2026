@@ -48,6 +48,18 @@
   color: var(--fg-muted);
 }
 
+.title,
+.subtitle,
+.credit {
+  transition: opacity var(--duration-popover) var(--ease-out);
+}
+
+/* Zoomed in, they would lie on top of people's photos. */
+:global(html[data-zoomed]) :is(.title, .subtitle, .credit) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Out of the flow, so a message never moves the tree. */
 .status {
   position: absolute;
@@ -80,47 +92,27 @@
   color: var(--fg);
 }
 
-/* In the corner, level with the toolbar's buttons. Out of the flow, so it never moves the tree. */
+/* Out of the flow, so it never moves the tree. */
 .credit {
   position: absolute;
-  right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
-  bottom: calc(var(--space-4) * 2 + env(safe-area-inset-bottom, 0px));
-  padding: var(--space-2);
-  color: var(--fg-muted);
-  font-size: var(--text-sm);
-  line-height: var(--leading-tight);
-  text-decoration: none;
-  white-space: nowrap;
+  z-index: 1;
+  top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
+  left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
 }
 
-@media (hover: hover) {
-  .credit:hover {
-    color: var(--fg);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}
-
-/* No room beside the toolbar: in the middle, just above it. */
-@media (max-width: 48rem) {
-  .credit {
-    right: 50%;
-    bottom: calc(var(--space-4) + var(--space-2) * 2 + var(--control-size) + env(safe-area-inset-bottom, 0px));
-    translate: 50%;
-  }
-}
-
-/* Room for the credit under the tree. Phones have it already. */
-@media (min-width: 30.01rem) and (max-width: 48rem) {
-  .stage {
-    margin-bottom: var(--space-8);
-  }
-}
-
-/* Phones: a little higher, clear of the toolbar. */
+/* Phones: the star right under the subtitle, and the tree almost as wide as the screen. */
 @media (max-width: 30rem) {
   .stage {
-    transform: translateY(calc(var(--space-4) * -1));
+    --tree-from-top: 1;
+    width: calc(100% + var(--space-3) * 2);
+    margin-block: var(--space-2) var(--space-4);
+  }
+
+  /* Small enough to fit next to the title. */
+  .credit {
+    top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+    left: calc(var(--space-1) + env(safe-area-inset-left, 0px));
+    font-size: var(--text-sm);
   }
 }
 
@@ -138,33 +130,65 @@
   }
 }
 
-/* Landscape phones: the header moves beside the tree, or there would be no room left for it. */
+/* Landscape phones: toolbar, title, and tree next to each other, so the tree gets the whole height. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .page {
-    padding-top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+    --edge: max(var(--space-4), env(safe-area-inset-left, 0px));
+    /* Eight buttons in a column, whatever the browser leaves of the height. */
+    --control-size: clamp(1.625rem, (100dvh - 2.5rem) / 8, 2.75rem);
+    --beside-toolbar: calc(var(--edge) + var(--control-size) + var(--space-1) * 2 + var(--space-3));
+    /* For the panels that open next to the toolbar. */
+    --panel-left: var(--beside-toolbar);
+    --panel-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    padding-block: calc(var(--space-2) + env(safe-area-inset-top, 0px)) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
 
+  .page > .toolbar {
+    position: absolute;
+    top: 50%;
+    left: var(--edge);
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-1);
+    translate: 0 -50%;
+  }
+
+  .toolbar > [role='group'] {
+    flex-direction: column;
+  }
+
+  /* From the toolbar to the tree, which is narrower halfway up than at the bottom. */
   .header {
     position: absolute;
-    top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
-    left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+    top: 50%;
+    right: calc(50% + 30dvh);
+    left: var(--beside-toolbar);
+    width: auto;
+    justify-content: safe end;
     justify-items: start;
     text-align: start;
+    translate: 0 -50%;
   }
 
-  .credit {
-    top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
-    right: calc(var(--space-2) + env(safe-area-inset-right, 0px));
-    bottom: auto;
-    translate: none;
+  .subtitle {
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  /* An open photo can lie over the title. */
+  .page[data-open] :is(.title, .subtitle) {
+    opacity: 0;
   }
 
   .stage {
     grid-row: 2;
-    margin-block: 0 var(--space-2);
+    margin-block: 0;
   }
 
-  .toolbar {
-    grid-row: 3;
+  /* The toolbar has the corner. */
+  .credit {
+    top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+    left: calc(var(--beside-toolbar) - var(--space-2));
+    font-size: var(--text-md);
   }
 }

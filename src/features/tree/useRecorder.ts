@@ -4,13 +4,16 @@ import { readToken } from '@/tokens/readToken'
 import { clipLayout } from './clipLayout'
 import { stage } from './stage'
 
-const SECONDS = 6
+/** Seconds. */
+export const CLIP_LENGTH = 6
 const FPS = 30
 const LONG_EDGE = 1920
 
 export interface RecordOptions {
   /** Written above the tree. */
   title: string
+  /** What is heard, as long as the clip. */
+  sound: AudioBuffer | null
   signal: AbortSignal
   /** From 0 to 1. */
   onProgress: (progress: number) => void
@@ -31,9 +34,9 @@ export function useRecorder() {
   }, [gl])
 }
 
-async function record(source: HTMLCanvasElement, { title, signal, onProgress }: RecordOptions): Promise<Blob> {
+async function record(source: HTMLCanvasElement, { title, sound, signal, onProgress }: RecordOptions): Promise<Blob> {
   // Only people who download pay for the encoder.
-  const { BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, QUALITY_HIGH } =
+  const { AudioBufferSource, BufferTarget, CanvasSource, getFirstEncodableVideoCodec, Mp4OutputFormat, Output, QUALITY_HIGH } =
     await import('mediabunny')
 
   const scale = Math.min(1, LONG_EDGE / Math.max(source.width, source.height))
@@ -47,11 +50,15 @@ async function record(source: HTMLCanvasElement, { title, signal, onProgress }: 
   // H.264 first: it's the one every phone and chat app plays.
   const codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'av1', 'vp9'], canvas)
   if (!codec) throw new Error('This browser has no MP4 encoder')
+  if (sound) await allowSound()
   signal.throwIfAborted()
 
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() })
   const video = new CanvasSource(canvas, { codec, bitrate: QUALITY_HIGH })
   output.addVideoTrack(video, { frameRate: FPS })
+  // AAC, for the same reason as H.264.
+  const audio = sound && new AudioBufferSource({ codec: 'aac', bitrate: QUALITY_HIGH })
+  if (audio) output.addAudioTrack(audio)
   await output.start()
 
   const { rotation } = stage
@@ -69,7 +76,7 @@ async function record(source: HTMLCanvasElement, { title, signal, onProgress }: 
 
   try {
     await new Promise<void>((resolve, reject) => {
-      const total = SECONDS * FPS
+      const total = CLIP_LENGTH * FPS
       let elapsed = 0
       let last: number | null = null
       let lastFrame = -1
@@ -106,9 +113,10 @@ async function record(source: HTMLCanvasElement, { title, signal, onProgress }: 
           }, finish)
           onProgress(frame / total)
         }
-        stage.rotation = rotation + (elapsed / SECONDS) * Math.PI * 2
+        stage.rotation = rotation + (elapsed / CLIP_LENGTH) * Math.PI * 2
       })
     })
+    if (audio) await audio.add(sound)
     await output.finalize()
   } catch (error) {
     await output.cancel()
@@ -118,4 +126,12 @@ async function record(source: HTMLCanvasElement, { title, signal, onProgress }: 
     stage.rotation = rotation
   }
   return new Blob([output.target.buffer!], { type: 'video/mp4' })
+}
+
+/** Firefox and older iPhones can't write AAC themselves. They load an encoder, which is about as big as a photo. */
+async function allowSound() {
+  const { canEncodeAudio } = await import('mediabunny')
+  if (await canEncodeAudio('aac')) return
+  const { registerAacEncoder } = await import('@mediabunny/aac-encoder')
+  registerAacEncoder()
 }

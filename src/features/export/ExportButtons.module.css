@@ -23,6 +23,30 @@
   gap: var(--space-2);
 }
 
+/* Drawn by hand: browsers put an outline around their own. It has the color of the dialog's icons. */
 .progress progress {
-  accent-color: var(--action-bg);
+  appearance: none;
+  width: 12rem;
+  max-width: 100%;
+  height: var(--space-2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  color: inherit;
+}
+
+.progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.progress progress::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+/* On its own: a browser skips a whole rule if it doesn't know one of its selectors. */
+.progress progress::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: currentColor;
 }

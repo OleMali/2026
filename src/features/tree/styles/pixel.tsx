@@ -57,29 +57,51 @@ function Star() {
   )
 }
 
-function Tree() {
+const NAMES = ['orange', 'orange', 'blue', 'blue', 'black', 'silver'] as const
+
+interface Cell {
+  place: [number, number, number]
+  name: (typeof NAMES)[number]
+}
+
+/** Metal reflects the room, so silver blocks shimmer as the tree turns. */
+function Cells({ cells, metal = false }: { cells: Cell[]; metal?: boolean }) {
   const ref = useRef<InstancedMesh>(null)
-  const cells = useMemo(surfaceCells, [])
 
   useLayoutEffect(() => {
     const mesh = ref.current!
-    const random = seededRandom(26)
-    const palette = ['orange', 'orange', 'blue', 'blue', 'black', 'gray'].map((name) => new Color(color(name)))
     const matrix = new Matrix4()
-    cells.forEach(([x, y, z], i) => {
-      mesh.setMatrixAt(i, matrix.makeTranslation(x, y, z))
-      mesh.setColorAt(i, palette[Math.floor(random() * palette.length)]!)
+    cells.forEach(({ place, name }, i) => {
+      mesh.setMatrixAt(i, matrix.makeTranslation(...place))
+      mesh.setColorAt(i, new Color(color(name)))
     })
     mesh.instanceMatrix.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
   }, [cells])
 
   return (
-    <>
-      <instancedMesh ref={ref} args={[undefined, undefined, cells.length]} frustumCulled={false}>
-        <boxGeometry args={[CELL * 0.96, CELL * 0.96, CELL * 0.96]} />
+    <instancedMesh ref={ref} args={[undefined, undefined, cells.length]} frustumCulled={false}>
+      <boxGeometry args={[CELL * 0.96, CELL * 0.96, CELL * 0.96]} />
+      {metal ? (
+        <meshStandardMaterial metalness={0.8} roughness={0.6} envMapIntensity={0.7} />
+      ) : (
         <meshStandardMaterial color={[BRIGHTNESS, BRIGHTNESS, BRIGHTNESS]} roughness={0.7} envMapIntensity={0.3} />
-      </instancedMesh>
+      )}
+    </instancedMesh>
+  )
+}
+
+function Tree() {
+  const [painted, silver] = useMemo(() => {
+    const random = seededRandom(26)
+    const cells = surfaceCells().map((place): Cell => ({ place, name: NAMES[Math.floor(random() * NAMES.length)]! }))
+    return [cells.filter(({ name }) => name !== 'silver'), cells.filter(({ name }) => name === 'silver')]
+  }, [])
+
+  return (
+    <>
+      <Cells cells={painted} />
+      <Cells cells={silver} metal />
       <Star />
       <Trunk brightness={ONE_STEP_DARKER} />
     </>

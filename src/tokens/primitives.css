@@ -18,6 +18,8 @@
   --color-pixel-blue: #2171cf;
   --color-pixel-sky: #2284ff; /* The blue as it looks on the lit tree. */
   --color-pixel-gray: #707074;
+  --color-pixel-silver: #969ba6;
+  --color-pixel-warm: #ffe6bd; /* The lights. */
   --color-pixel-white: #f2f2f2;
   --color-pixel-shadow: #0b2342; /* Blue, darkened. */
 
@@ -64,6 +66,7 @@
 
   --font-sans: system-ui, sans-serif;
   --font-title: 'Inter Variable', system-ui, sans-serif;
+  --font-hand: 'Caveat Variable', cursive;
   --font-mono: ui-monospace, monospace;
   --text-sm: 0.875rem;
   --text-md: 1rem;

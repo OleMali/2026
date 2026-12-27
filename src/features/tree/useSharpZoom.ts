@@ -24,6 +24,12 @@ export function useSharpZoom() {
       stage.zoomingOut = zoom > 1.005
       stage.pinch = stage.zoomingOut ? zoomAt(stage.pinch, middle, middle, zoom, size) : WHOLE
     }
+    if (stage.zoomingOut) stage.glide = null
+    if (stage.glide && !stage.dragging) {
+      const { x, y } = stage.glide
+      stage.pinch = zoomAt(stage.pinch, { x: 0, y: 0 }, { x: x * delta, y: y * delta }, stage.pinch.zoom, size)
+      stage.glide = Math.hypot(x, y) < 10 ? null : { x: MathUtils.damp(x, 0, 4, delta), y: MathUtils.damp(y, 0, 4, delta) }
+    }
     const viewport = window.visualViewport
     if (!viewport) return
     const visible = { x: viewport.offsetLeft, y: viewport.offsetTop, width: viewport.width, height: viewport.height }
@@ -42,6 +48,7 @@ export function useSharpZoom() {
     const applied = [x, y, zoom, ...Object.values(pinch), size.width, size.height].join()
     if (applied === state.applied) return
     state.applied = applied
+    document.documentElement.toggleAttribute('data-zoomed', pinch.zoom > 1) // The page hides its words.
     // Both change right before the same frame is drawn, so nothing jumps.
     const { style } = gl.domElement
     style.transformOrigin = '0 0'

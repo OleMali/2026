@@ -37,6 +37,8 @@ export const stage = {
   pinch: WHOLE as View,
   /** The zoom is on its way back to the whole tree. */
   zoomingOut: false,
+  /** After a finger let go, what is zoomed in on moves on for a moment. Pixels per second. */
+  glide: null as { x: number; y: number } | null,
   /** How the title runs in the current style. */
   titleLayout: 'curve' as TitleLayout,
   /** Someone types a title on a touch screen, so a keyboard covers part of the page. */

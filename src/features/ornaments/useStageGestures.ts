@@ -19,7 +19,7 @@ interface Press {
   /** From the pointer to the middle of the ball it carries. */
   grip: { x: number; y: number }
   /** What the drag is turning or moving, once it is a drag. */
-  turning: 'tree' | 'place' | Spin | null
+  turning: 'tree' | 'place' | 'view' | Spin | null
 }
 
 /**
@@ -31,7 +31,7 @@ interface Press {
  * - after Ctrl+A, click anywhere to let go of the selection
  * - drag the enlarged ball sideways to spin it
  * - after pressing swap, drag the highlighted ball to carry its photo to another one
- * - pinch to look closer, and move both fingers to look around
+ * - pinch to look closer, then drag with one finger to look around, like scrolling
  * - swipe sideways on a touchpad to turn the tree, or the enlarged ball
  */
 export function useStageGestures(ref: RefObject<HTMLElement | null>) {
@@ -39,7 +39,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     const element = ref.current
     if (!element) return
     let press: Press | null = null
-    let last = { x: 0, time: 0 }
+    let last = { x: 0, y: 0, time: 0 }
     let wantsFiles = false
     /** Fingers on the tree, by pointer id. */
     const fingers = new Map<number, { x: number; y: number }>()
@@ -57,11 +57,17 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       else setHovered(open === null ? ball : null)
     }
 
+    /** Moves what is zoomed in on. It stops at the edges of the page. */
+    const moveView = (from: { x: number; y: number }, to: { x: number; y: number }, zoom = stage.pinch.zoom) => {
+      stage.pinch = zoomAt(stage.pinch, from, to, zoom, { width: element.clientWidth, height: element.clientHeight })
+    }
+
     /** A second finger landed: whatever the first one started doesn't count. */
     const startPinch = () => {
       pinching = true
       wantsFiles = false
       stage.zoomingOut = false
+      stage.glide = null
       if (!press) return
       const { turning } = press
       press = null
@@ -70,7 +76,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       if (turning === 'place') {
         stage.carried = null
         store().setHovered(null)
-      } else if (turning && turning !== 'tree') {
+      } else if (turning && turning !== 'tree' && turning !== 'view') {
         turning.held = false
         turning.velocity = 0
       }
@@ -88,8 +94,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
       const after = spread()
       if (!before || !after) return
-      const zoom = (stage.pinch.zoom * after.apart) / before.apart
-      stage.pinch = zoomAt(stage.pinch, before, after, zoom, { width: element.clientWidth, height: element.clientHeight })
+      moveView(before, after, (stage.pinch.zoom * after.apart) / before.apart)
     }
 
     const onDown = (event: PointerEvent) => {
@@ -104,6 +109,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       press = { id: event.pointerId, x: event.clientX, y: event.clientY, ball, grip: { x: 0, y: 0 }, turning: null }
       // Touching something that spins catches it.
       stage.velocity = 0
+      stage.glide = null
       const spin = ball === null ? undefined : stage.spins[ball]
       if (spin) spin.velocity = 0
     }
@@ -112,6 +118,10 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       const { open, slots, swapFrom, setOpen, setHovered } = store()
       element.setPointerCapture(event.pointerId)
       element.style.cursor = 'grabbing'
+      if (stage.pinch.zoom > 1 && !stage.zoomingOut) {
+        stage.dragging = true
+        return 'view'
+      }
       if (ball !== null && ball === open) return (stage.spins[ball] = { angle: 0, velocity: 0, held: true })
       stage.dragging = true
       setOpen(null)
@@ -144,7 +154,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
           return
         }
         press.turning = startTurning(event, press)
-        last = { x: event.clientX, time: event.timeStamp }
+        last = { x: event.clientX, y: event.clientY, time: event.timeStamp }
         return
       }
       const dx = event.clientX - last.x
@@ -154,6 +164,10 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
           stage.carried.x = event.clientX + press.grip.x
           stage.carried.y = event.clientY + press.grip.y
         }
+      } else if (press.turning === 'view') {
+        const now = { x: event.clientX, y: event.clientY }
+        moveView(last, now)
+        stage.glide = { x: dx / seconds, y: (now.y - last.y) / seconds }
       } else if (press.turning === 'tree') {
         stage.rotation += dx * TREE_TURN
         stage.velocity = (dx * TREE_TURN) / seconds
@@ -161,7 +175,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
         press.turning.angle += dx * BALL_TURN
         press.turning.velocity = (dx * BALL_TURN) / seconds
       }
-      last = { x: event.clientX, time: event.timeStamp }
+      last = { x: event.clientX, y: event.clientY, time: event.timeStamp }
     }
 
     const onUp = (event: PointerEvent) => {
@@ -188,7 +202,9 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
         // A finger that rested before lifting didn't throw anything.
         const threw = event.type === 'pointerup' && event.timeStamp - last.time < 50
         const still = !threw || matchMedia('(prefers-reduced-motion: reduce)').matches
-        if (turning === 'tree') {
+        if (turning === 'view') {
+          if (still) stage.glide = null
+        } else if (turning === 'tree') {
           if (still) stage.velocity = 0
         } else {
           turning.held = false

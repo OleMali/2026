@@ -1,12 +1,20 @@
 import { create } from 'zustand'
-import type { SpotifyController } from './spotifyApi'
 
-let controller: SpotifyController | null = null
+/** Whatever makes the sound: Spotify, or your own file. */
+export interface Controller {
+  play: () => void
+  pause: () => void
+  resume: () => void
+  /** Back to the beginning. */
+  restart: () => void
+}
+
+let controller: Controller | null = null
 let started = false
-/** Someone asked for music before Spotify had loaded. */
+/** Someone asked for music before the player had loaded. */
 let queued = false
 
-/** What Spotify reports, not what was asked for: a browser may refuse to play. */
+/** What the player reports, not what was asked for: a browser may refuse to play. */
 export const usePlayer = create<{ playing: boolean }>(() => ({ playing: false }))
 
 function play() {
@@ -21,6 +29,11 @@ function play() {
 
 export const player = {
   play,
+  /** On the first press on the page. Until then, a browser may have refused to play. */
+  playAllowed() {
+    if (!usePlayer.getState().playing) started = false
+    play()
+  },
   stop() {
     queued = false
     controller?.pause()
@@ -32,18 +45,25 @@ export const player = {
       controller.resume()
     } else play()
   },
-  load(uri: string) {
-    controller?.loadUri(uri)
+  /** After another song was loaded into the same player. */
+  playLoaded() {
     started = false
     play()
   },
-  /** Connects the embedded player once it is ready. Returns a function that disconnects it. */
-  connect(next: SpotifyController) {
+  /** The next player to connect starts right away. */
+  playNext() {
+    controller?.pause()
+    controller = null
+    queued = true
+  },
+  /** Connects a player once it is ready. Returns a function that disconnects it. */
+  connect(next: Controller) {
     controller = next
+    started = false
     if (queued) play()
     queued = false
     return () => {
-      controller = null
+      if (controller === next) controller = null
       started = false
       usePlayer.setState({ playing: false })
     }

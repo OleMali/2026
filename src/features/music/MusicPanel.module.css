@@ -3,8 +3,8 @@
   --control-size: 2.25rem;
   position: absolute;
   z-index: 3;
-  bottom: calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px));
-  left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px)));
+  left: var(--panel-left, calc(var(--space-4) + env(safe-area-inset-left, 0px)));
   width: min(17rem, calc(100vw - var(--space-8)));
   padding: var(--space-2);
   border: 1px solid var(--border);
@@ -42,10 +42,16 @@
   font-size: var(--text-md); /* iOS zooms in on anything smaller. */
 }
 
+.own {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
 /* No room beside the toolbar, so it sits above it. 2.75rem is the toolbar's own control size. */
 @media (max-width: 62rem) {
   .panel {
-    bottom: calc(var(--space-4) + var(--space-2) * 3 + 2.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) * 3 + 2.75rem + env(safe-area-inset-bottom, 0px)));
   }
 }
 

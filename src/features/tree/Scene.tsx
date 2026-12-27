@@ -3,7 +3,9 @@ import { Fragment, useEffect, useRef } from 'react'
 import { type Group, MathUtils, PMREMGenerator } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { readToken } from '@/tokens/readToken'
-import { Balls } from './Balls'
+import { useOrnaments } from '@/features/ornaments/store'
+import { treeWidth } from './ballLayout'
+import { Balls, PLAIN_BALLS } from './Balls'
 import { fitCamera } from './fitCamera'
 import { Garland } from './Garland'
 import { Snow } from './Snow'
@@ -15,6 +17,8 @@ import { useSharpZoom } from './useSharpZoom'
 
 export function Scene({ treeStyle }: { treeStyle: TreeStyleValue }) {
   const tree = useRef<Group>(null)
+  const count = useOrnaments((state) => state.slots.length) || PLAIN_BALLS
+  const width = useRef(treeWidth(count))
   const style: TreeStyle = treeStyles.find(({ value }) => value === treeStyle) ?? treeStyles[0]
   useReflections()
   useRecorder()
@@ -22,7 +26,11 @@ export function Scene({ treeStyle }: { treeStyle: TreeStyleValue }) {
   useCarriedBall()
 
   useFrame(({ camera, size }, delta) => {
-    const { y, distance } = fitCamera(stage.frame ?? stage.rect, size.height)
+    // On phones, narrower trees come closer. Gently, because the balls are still moving to their new places.
+    width.current = MathUtils.damp(width.current, treeWidth(count), 6, delta)
+    const { y, distance } = stage.frame
+      ? fitCamera(stage.frame, size.height)
+      : fitCamera(stage.rect, size.height, width.current)
     camera.position.set(0, y, distance)
     camera.updateMatrixWorld()
 

@@ -9,7 +9,7 @@ import { stage } from './stage'
 import type { TreeStyle } from './styles'
 
 /** Plain balls, so an empty tree still looks like Christmas. The first photo replaces them. */
-const PLAIN_BALLS = 14
+export const PLAIN_BALLS = 14
 
 export function Balls({ treeStyle }: { treeStyle: TreeStyle }) {
   const slots = useOrnaments((state) => state.slots)

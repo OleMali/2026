@@ -1,13 +1,10 @@
+import type { Controller } from './player'
+
 // https://developer.spotify.com/documentation/embeds/references/iframe-api
 const SCRIPT = 'https://open.spotify.com/embed/iframe-api/v1'
 
-export interface SpotifyController {
+export interface SpotifyController extends Controller {
   loadUri: (uri: string) => void
-  play: () => void
-  pause: () => void
-  resume: () => void
-  /** Back to the beginning. */
-  restart: () => void
   destroy: () => void
   addListener: (event: 'ready' | 'playback_update', listener: (event: { data: { isPaused: boolean } }) => void) => void
 }
