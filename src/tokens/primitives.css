@@ -14,10 +14,10 @@
 
   --color-pixel-black: #0b0b0c;
   --color-pixel-page: #0a0a0b; /* Black, 10% darker. */
-  --color-pixel-orange: #f0713a;
-  --color-pixel-blue: #4a90e2;
-  --color-pixel-sky: #6aacff; /* The blue as it looks on the lit tree. */
-  --color-pixel-gray: #8d8d90;
+  --color-pixel-orange: #de4f11;
+  --color-pixel-blue: #2171cf;
+  --color-pixel-sky: #2284ff; /* The blue as it looks on the lit tree. */
+  --color-pixel-gray: #707074;
   --color-pixel-white: #f2f2f2;
   --color-pixel-shadow: #0b2342; /* Blue, darkened. */
 
@@ -31,6 +31,8 @@
   --color-geo-gray: #959593;
   --color-geo-shadow: #1b2a0c; /* Olive, darkened. */
 
+  --color-foil-black: #000000;
+  --color-foil-night: #181a24; /* Windows and labels, so they stand out from the black. */
   --color-foil-mist: #c0c3d3;
   --color-foil-ink: #22253a;
   --color-foil-cyan: #8fe3ee;
@@ -49,7 +51,7 @@
   --color-kilim-pink: #df5d58;
   --color-kilim-sage: #afa07b;
   --color-kilim-blue: #65726f;
-  --color-kilim-slate: #324043; /* Blue, darkened. */
+  --color-kilim-slate: #283336; /* Blue, darkened. */
   --color-kilim-shadow: #3d0a12; /* Ground, darkened. */
 
   --space-1: 0.25rem;

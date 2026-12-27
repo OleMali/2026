@@ -25,6 +25,8 @@ interface OrnamentsState {
   /** The last thing that went wrong, in words. */
   notice: string
   busy: boolean
+  /** Photos and videos added so far in this upload. 0 once its message is gone. */
+  uploaded: number
   /** The square that opens your photos is showing. */
   picking: boolean
 
@@ -40,6 +42,7 @@ interface OrnamentsState {
   undo: () => void
   /** Hides the Undo button. Ctrl+Z still works. */
   forgetDeleted: () => void
+  forgetUploaded: () => void
   setHovered: (slot: number | null) => void
   setOpen: (slot: number | null) => void
   setSwapFrom: (slot: number | null) => void
@@ -68,12 +71,19 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   deleted: 0,
   notice: '',
   busy: false,
+  uploaded: 0,
   picking: false,
 
   add: async (files) => {
     if (!files.length) return
-    set({ busy: true, notice: '' })
-    const results = await Promise.allSettled(files.map(prepareMedia))
+    const room = MAX_BALLS - get().slots.length
+    set({ busy: true, notice: '', uploaded: 0 })
+    const prepare = async (file: File) => {
+      const media = await prepareMedia(file)
+      set({ uploaded: Math.min(get().uploaded + 1, room) })
+      return media
+    }
+    const results = await Promise.allSettled(files.map(prepare))
     const media = results.flatMap((result): Media[] => (result.status === 'fulfilled' ? [result.value] : []))
     const unreadable = files.filter((_, i) => results[i]!.status === 'rejected').map((file) => file.name)
 
@@ -145,6 +155,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   },
 
   forgetDeleted: () => set({ deleted: 0 }),
+  forgetUploaded: () => set({ uploaded: 0 }),
 
   setHovered: (hovered) => get().hovered !== hovered && set({ hovered }),
   setOpen: (open) => set({ open, hovered: null }),

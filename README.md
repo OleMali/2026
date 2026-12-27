@@ -26,13 +26,13 @@ npm run dev
 
 ### Add your memories
 
-- **Add photos and videos.** On an empty tree, press any ball. Later, press the plus in the toolbar, then the square at the bottom left. A phone opens your gallery. On a computer, choose files from a folder, or drop them anywhere on the page. Each one gets its own ball, up to 50. The balls resize and spread out to fit, and a chip under the title counts them.
+- **Add photos and videos.** On an empty tree, press any ball. Later, press the plus in the toolbar, then the square at the bottom left. A phone opens your gallery. On a computer, choose files from a folder, or drop them anywhere on the page. Each one gets its own ball, up to 50. The balls resize and spread out to fit. A chip under the title counts them as they are added.
 - **Come back later.** Your photos, titles, tree style, and song are still there after a reload, in the same browser.
 
 ### Play with the balls
 
 - **Open a ball.** Click or tap it. It grows, comes forward, and turns a little. Click elsewhere or press Escape to put it back.
-- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the lower right edge in Geometric. It stays visible under the ball on the tree.
+- **Give it a title.** Open a ball and type next to it, up to 32 characters. Double-click or double-tap to select the whole title and write a new one. It curves around the ball in Foil, sits in rows under it in Kilim and Pixel, and follows the hexagon in Geometric: down one side and up the next. It stays visible under the ball on the tree.
 - **Spin it.** Open it, then drag it left or right. The picture is on both sides, and the ball always comes to rest facing you.
 - **Hang it somewhere else.** Without opening it, drag a ball anywhere on the tree. It stays where you let go, in front of any ball already there. Hold it past the side and the tree turns, so you can reach the back.
 
@@ -45,7 +45,7 @@ Open a ball and press the three dots next to its title for the rest:
 ### Change the tree
 
 - **Turn it.** Drag anywhere that isn't a ball, or swipe sideways on a touchpad. It keeps the speed you let go with.
-- **Pick a style.** Foil, Kilim, Pixel, or Geometric. Each has its own colors, pattern, and shape of ball. Your photos stay where they are.
+- **Pick a style.** Foil, Kilim, Pixel, or Geometric. Each has its own colors, pattern, shape of ball, and star on top. Your photos stay where they are.
 
 ### Put a song on
 
@@ -55,7 +55,7 @@ Open a ball and press the three dots next to its title for the rest:
 ### Keep it and share it
 
 - **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too.
-- **Share it.** Copy link, WhatsApp, and X share the address of the site. Instagram and Send as message share the video, through your phone's share sheet. On a computer, Instagram saves the video for you to post. Embed copies the code that shows the site on another page.
+- **Share it.** Copy link, WhatsApp, X, and Bluesky share the address of the site. Instagram shares the video, through your phone's share sheet. On a computer, it saves the video for you to post. Embed copies the code that shows the site on another page.
 
 ### Change your mind
 

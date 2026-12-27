@@ -1,8 +1,10 @@
+import { useMemo } from 'react'
 import { readToken } from '@/tokens/readToken'
-import { radiusAt, TREE } from '../envelope'
+import { radiusAt, STAR, TREE } from '../envelope'
 import { hexagon } from './outlines'
 import { PatternMaterial } from './PatternMaterial'
 import { ovals, rays } from './patterns'
+import { foldedStar } from './starShapes'
 import { drawnImage, drawnTexture } from './texture'
 import { Trunk } from './Trunk'
 
@@ -20,6 +22,25 @@ const prints = [
 const printTexture = (index: number, repeat: [number, number] = [1, 1]) => {
   const { pattern, name, background, shape } = prints[index % prints.length]!
   return drawnTexture(`geo-${name}-${background}`, pattern(color(background), color(shape)), { repeat })
+}
+
+/** Two colors here too: every tip is half one, half the other. */
+function Star() {
+  const geometry = useMemo(() => foldedStar(8, 0.5, 0.1), [])
+  return (
+    <mesh geometry={geometry} position-y={STAR.y}>
+      {['lime', 'orange'].map((name, i) => (
+        <meshStandardMaterial
+          key={name}
+          attach={`material-${i}`}
+          color={color(name)}
+          emissive={color(name)}
+          emissiveIntensity={0.25}
+          roughness={0.75}
+        />
+      ))}
+    </mesh>
+  )
 }
 
 const STEP = (TREE.height - TREE.base) / prints.length
@@ -42,6 +63,7 @@ function Tree() {
           </mesh>
         )
       })}
+      <Star />
       <Trunk />
     </>
   )
@@ -56,7 +78,7 @@ export const geo = {
   label: 'Geometric',
   Tree,
   outline: hexagon,
-  titleLayout: 'edge',
+  titleLayout: 'sides',
   BallMaterial,
   swatch: () => drawnImage('geo-swatch', rays(color('blue'), color('pink'))),
 } as const

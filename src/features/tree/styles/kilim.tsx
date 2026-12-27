@@ -1,8 +1,10 @@
+import { useMemo } from 'react'
 import { DoubleSide } from 'three'
 import { readToken } from '@/tokens/readToken'
-import { radiusAt, TREE } from '../envelope'
+import { radiusAt, STAR, TREE } from '../envelope'
 import { serrated } from './outlines'
 import { PatternMaterial } from './PatternMaterial'
+import { flatStar } from './starShapes'
 import { drawnImage, drawnTexture } from './texture'
 import { Trunk } from './Trunk'
 import { fringe, type Palette, REPEAT, squares, star, stripes, triangles, weave, zigzag } from './weave'
@@ -44,6 +46,22 @@ const OVERLAP = 0.12
 const FRINGE = 0.11
 const BRIGHTNESS = 0.7
 
+/** Three layers of felt, the smallest in front. The same from behind. */
+const FELT = [
+  { name: 'yellow', size: 1, depth: 0.06 },
+  { name: 'ground', size: 0.66, depth: 0.1 },
+  { name: 'cream', size: 0.34, depth: 0.14 },
+] as const
+
+function Star() {
+  const layers = useMemo(() => FELT.map((felt) => ({ ...felt, geometry: flatStar(8, 0.68, felt.depth) })), [])
+  return layers.map(({ name, size, geometry }) => (
+    <mesh key={name} geometry={geometry} position-y={STAR.y} scale={[size, size, 1]}>
+      <meshStandardMaterial color={color(name)} roughness={0.9} envMapIntensity={0.3} />
+    </mesh>
+  ))
+}
+
 function Tree() {
   const { draw, rows, width, height } = weave([stripes, squares, triangles, zigzag], palette())
   return (
@@ -81,6 +99,7 @@ function Tree() {
           </group>
         )
       })}
+      <Star />
       <Trunk />
     </>
   )

@@ -5,13 +5,13 @@ import { BALL_RADIUS } from './envelope'
 export const OPEN_SCALE = 2.6
 /** How far an opened ball turns away from the viewer. Enough to see its edge, not enough to squeeze the photo. */
 export const OPEN_TURN = 0.2
-/** Around the bottom of the ball, in straight rows under it, or in rows along its lower right side. */
-export type TitleLayout = 'curve' | 'rows' | 'edge'
+/** Around the bottom of a round ball, in straight rows under it, or down one side of its shape and up the next. */
+export type TitleLayout = 'curve' | 'rows' | 'sides'
 /** Pixels kept free for the title: on both sides of an opened ball, and below it. */
 const TITLE_SPACE: Record<TitleLayout, { side: number; below: number }> = {
   curve: { side: 40, below: 44 },
   rows: { side: 56, below: 64 },
-  edge: { side: 88, below: 56 },
+  sides: { side: 40, below: 44 },
 }
 /** In front of every other ball. */
 const OPEN_DEPTH = 2.6

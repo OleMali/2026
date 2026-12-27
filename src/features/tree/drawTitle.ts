@@ -1,5 +1,6 @@
 import type { TitleLayout } from './ballPose'
 import type { Outline } from './styles/outlines'
+import { titleScale, titleTrack } from './titleTrack'
 
 /*
  * The title under a hanging ball. Every length is in ball radii, from the middle of the ball.
@@ -62,57 +63,52 @@ export function drawTitle(
   setFont()
   context.textBaseline = 'alphabetic'
 
-  if (layout === 'curve') {
-    const longest = Math.PI * 0.88
+  if (layout !== 'rows') {
     const band = FONT * LINE + PADDING / 2
-    const radius = 1 + GAP + band / 2
-    const size = Math.min(FONT, FONT * ((longest * radius) / measure(title, FONT)))
-    const from = measure(title, size) / 2 / radius
+    const track = titleTrack(layout, outline.length, 1, GAP + band / 2, band)
+    const size = FONT * titleScale(measure(title, FONT), track, band)
+    const half = measure(title, size) / 2
     context.globalAlpha = OPACITY
     context.strokeStyle = look.background
     context.lineWidth = band
-    context.lineCap = 'round'
+    context.lineCap = layout === 'sides' ? 'square' : 'round'
+    context.lineJoin = 'round'
     context.beginPath()
-    context.arc(0, 0, radius, Math.PI / 2 - from, Math.PI / 2 + from)
+    for (let i = 0; i <= 100; i++) {
+      const { x, y } = track.at(half * (i / 50 - 1))
+      context.lineTo(x, y)
+    }
     context.stroke()
     context.globalAlpha = 1
     context.textAlign = 'center'
     const letters = [...title]
     letters.forEach((letter, i) => {
       const end = measure(letters.slice(0, i + 1).join(''), size)
-      const angle = from - (end - measure(letter, size) / 2) / radius
+      const { x, y, heading } = track.at(end - measure(letter, size) / 2 - half, size * 0.35)
       context.save()
-      context.rotate(angle)
-      write(letter, 0, radius + size * 0.35, size)
+      context.translate(x, y)
+      context.rotate(-heading)
+      write(letter, 0, 0, size)
       context.restore()
     })
     return
   }
 
-  const lowest = outline.reduce((low, [, y], i) => (y < outline[low]![1] ? i : low), 0)
-  const corner = outline[lowest]!
-  const next = outline[(lowest + 1) % outline.length]!
-  const edge = layout === 'edge'
-  const room = edge ? 1.6 : 3
-  const { rows, size } = fitRows(title, measure, room - PADDING * 2, edge ? 3 : 2)
+  const lowest = Math.min(...outline.map((point) => point[1]))
+  const room = 3
+  const { rows, size } = fitRows(title, measure, room - PADDING * 2, 2)
   const width = Math.min(room, Math.max(...rows.map((row) => measure(row, size))) + PADDING * 2)
   const height = rows.length * size * LINE + PADDING
 
   context.save()
-  if (edge) {
-    context.translate(corner[0], -corner[1])
-    context.rotate(Math.atan2(corner[1] - next[1], next[0] - corner[0]))
-    context.translate(Math.max(0, (Math.hypot(next[0] - corner[0], next[1] - corner[1]) - width) / 2), GAP)
-  } else context.translate(-width / 2, -corner[1] + GAP)
+  context.translate(-width / 2, -lowest + GAP)
   context.globalAlpha = OPACITY
   context.fillStyle = look.background
   context.beginPath()
   context.roundRect(0, 0, width, height, 0.12)
   context.fill()
   context.globalAlpha = 1
-  context.textAlign = edge ? 'left' : 'center'
-  rows.forEach((row, i) =>
-    write(row, edge ? PADDING : width / 2, PADDING / 2 + (i + 0.76) * size * LINE, size, width - PADDING * 2),
-  )
+  context.textAlign = 'center'
+  rows.forEach((row, i) => write(row, width / 2, PADDING / 2 + (i + 0.76) * size * LINE, size, width - PADDING * 2))
   context.restore()
 }

@@ -14,14 +14,15 @@ import {
   swapSlots,
 } from '@/features/ornaments/slots'
 import { useOrnaments } from '@/features/ornaments/store'
-import { layoutArc } from '@/features/ornaments/titleArc'
+import { layoutTitle } from '@/features/ornaments/titleLine'
 import { shareLinks } from '@/features/export/shareLinks'
 import { rowsPose, rowsWidth } from '@/features/ornaments/rowsPose'
 import { ballLayout, ballRadius } from '@/features/tree/ballLayout'
 import { clipLayout } from '@/features/tree/clipLayout'
-import { hexagon, serrated } from '@/features/tree/styles/outlines'
+import { serrated } from '@/features/tree/styles/outlines'
 import { BOUNDS, radiusAt } from '@/features/tree/envelope'
 import { fitRows } from '@/features/tree/drawTitle'
+import { titleTrack } from '@/features/tree/titleTrack'
 import { fitCamera, FOV } from '@/features/tree/fitCamera'
 import { pickBall } from '@/features/tree/pickBall'
 import { parseTokens } from '@/tokens/parseTokens'
@@ -97,28 +98,51 @@ describe('undo', () => {
   })
 })
 
-describe('layoutArc', () => {
+describe('layoutTitle', () => {
   it('centers any title under the ball, with the dots after it', () => {
-    for (const radius of [70, 140])
-      for (const length of [0, 100, 400]) {
-        const { bandFrom, bandTo, textFrom, dots, scale } = layoutArc(length, radius)
-        expect(bandFrom).toBeCloseTo(-bandTo)
-        expect(textFrom + (length * scale) / radius / 2).toBeCloseTo(0)
-        expect(bandTo).toBeLessThan(Math.PI / 2)
-        expect(dots).toBeGreaterThan(bandTo)
-        expect(dots).toBeLessThan(Math.PI * 0.65)
-        expect(scale).toBeLessThanOrEqual(1)
+    for (const layout of ['curve', 'sides'] as const)
+      for (const radius of [46, 70, 140])
+        for (const length of [0, 100, 400]) {
+          const track = titleTrack(layout, 6, radius, 23, 30)
+          const { bandFrom, bandTo, textFrom, dots, scale } = layoutTitle(length, track)
+          expect(bandFrom).toBeCloseTo(-bandTo)
+          expect(textFrom + (length * scale) / 2).toBeCloseTo(0)
+          expect(dots).toBeGreaterThan(bandTo)
+          expect(dots).toBeLessThan(track.farthest)
+          expect(scale).toBeLessThanOrEqual(1)
+        }
+  })
+})
+
+describe('titleTrack', () => {
+  it('follows a hexagon: down one side, up the next, always clear of it', () => {
+    const track = titleTrack('sides', 6, 100, 23, 30)
+    expect(track.at(80).heading).toBeCloseTo(Math.PI / 6)
+    expect(track.at(-80).heading).toBeCloseTo(-Math.PI / 6)
+    expect(track.at(0).heading).toBe(0)
+    expect(track.at(0).y - 15).toBeGreaterThan(100)
+    // 23 from the straight side, which is 100 * cos(30°) from the middle.
+    const { x, y } = track.at(80)
+    expect(x * Math.sin(Math.PI / 6) + y * Math.cos(Math.PI / 6)).toBeCloseTo(100 * Math.cos(Math.PI / 6) + 23)
+  })
+  it('has no jumps', () => {
+    for (const radius of [30, 100]) {
+      const track = titleTrack('sides', 6, radius, 23, 30)
+      for (let along = -track.farthest; along < track.farthest; along++) {
+        const [a, b] = [track.at(along), track.at(along + 1)]
+        expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(1, 1)
       }
+    }
   })
 })
 
 describe('shareLinks', () => {
   it('puts the whole address into every link', () => {
     const url = 'https://example.com/2026/'
-    const { whatsapp, x, message } = shareLinks('My 2026', url)
+    const { whatsapp, x, bluesky } = shareLinks('My 2026', url)
     expect(new URL(whatsapp).searchParams.get('text')).toBe(`My 2026 ${url}`)
     expect(new URL(x).searchParams.get('url')).toBe(url)
-    expect(decodeURIComponent(message)).toContain(url)
+    expect(new URL(bluesky).searchParams.get('text')).toBe(`My 2026 ${url}`)
   })
 })
 
@@ -138,23 +162,14 @@ describe('fitRows', () => {
 })
 
 describe('rowsPose', () => {
-  const ball = { x: 160, y: 300, radius: 46, depth: 1 } as Parameters<typeof rowsPose>[1]
-  const size = { width: 100, height: 48 }
+  const ball = { x: 160, y: 300, radius: 46, depth: 1 } as Parameters<typeof rowsPose>[0]
 
-  it('centers rows under the ball', () => {
-    const { x, y, tilt } = rowsPose('rows', ball, serrated, size)
+  it('centers rows under the ball, with the dots on screen', () => {
+    const { x, y } = rowsPose(ball, serrated, { width: 100, height: 48 })
     expect(x).toBeCloseTo(-50)
     expect(y).toBeGreaterThan(ball.radius * 0.8)
-    expect(tilt).toBeCloseTo(0)
-  })
-  it('runs up the lower right side of a hexagon, with the dots on screen', () => {
-    const { x, y, tilt, dots } = rowsPose('edge', ball, hexagon, size)
-    expect(x).toBeGreaterThan(0)
-    expect(y).toBeGreaterThan(ball.radius)
-    expect(tilt).toBeCloseTo(-Math.PI / 6)
-    const { dots: widest } = rowsPose('edge', ball, hexagon, { ...size, width: rowsWidth('edge', ball, 320) })
-    expect(dots.x).toBeLessThan(widest.x + 0.01)
-    expect(ball.x + widest.x + 16).toBeLessThan(320)
+    const { dots } = rowsPose(ball, serrated, { width: rowsWidth(ball, 320), height: 48 })
+    expect(ball.x + dots.x + 16).toBeLessThan(320)
   })
 })
 

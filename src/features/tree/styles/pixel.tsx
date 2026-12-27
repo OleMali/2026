@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, type InstancedMesh, Matrix4 } from 'three'
 import { seededRandom } from '@/lib/seededRandom'
 import { readToken } from '@/tokens/readToken'
-import { radiusAt, TREE } from '../envelope'
+import { radiusAt, STAR, TREE } from '../envelope'
 import { pixelated } from './outlines'
 import { PatternMaterial } from './PatternMaterial'
 import { pixels } from './patterns'
@@ -27,6 +27,33 @@ function surfaceCells() {
   return cells
 }
 
+const STAR_PIXELS = [
+  '....x....',
+  '....x....',
+  '...xxx...',
+  'xxxxxxxxx',
+  '.xxxxxxx.',
+  '..xxxxx..',
+  '..xxxxx..',
+  '.xxx.xxx.',
+  '.x.....x.',
+]
+
+function Star() {
+  const cell = (STAR.radius * 2) / STAR_PIXELS.length
+  return STAR_PIXELS.flatMap((row, y) =>
+    [...row].map(
+      (pixel, x) =>
+        pixel === 'x' && (
+          <mesh key={`${x}-${y}`} position={[(x - 4) * cell, STAR.y + (4 - y) * cell, 0]}>
+            <boxGeometry args={[cell * 0.96, cell * 0.96, cell * 3]} />
+            <meshStandardMaterial color={color('white')} roughness={0.7} envMapIntensity={0.3} />
+          </mesh>
+        ),
+    ),
+  )
+}
+
 function Tree() {
   const ref = useRef<InstancedMesh>(null)
   const cells = useMemo(surfaceCells, [])
@@ -48,8 +75,10 @@ function Tree() {
     <>
       <instancedMesh ref={ref} args={[undefined, undefined, cells.length]} frustumCulled={false}>
         <boxGeometry args={[CELL * 0.96, CELL * 0.96, CELL * 0.96]} />
-        <meshStandardMaterial roughness={0.7} envMapIntensity={0.3} />
+        {/* The light would wash out deep colors. */}
+        <meshStandardMaterial color={[0.75, 0.75, 0.75]} roughness={0.7} envMapIntensity={0.3} />
       </instancedMesh>
+      <Star />
       <Trunk />
     </>
   )

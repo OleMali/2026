@@ -2,8 +2,9 @@ import { useMemo } from 'react'
 import { ConeGeometry, Vector3 } from 'three'
 import { seededRandom } from '@/lib/seededRandom'
 import { readToken } from '@/tokens/readToken'
-import { radiusAt, TREE } from '../envelope'
+import { radiusAt, STAR, TREE } from '../envelope'
 import { circle } from './outlines'
+import { foldedStar } from './starShapes'
 import { type Draw, drawnImage, drawnTexture } from './texture'
 import { Trunk } from './Trunk'
 
@@ -74,6 +75,16 @@ function closeSeam(geometry: ConeGeometry) {
   }
 }
 
+function Star() {
+  const geometry = useMemo(() => foldedStar(5, 0.45, 0.11), [])
+  return (
+    <mesh geometry={geometry} position-y={STAR.y}>
+      <meshMatcapMaterial attach="material-0" matcap={matcap()} />
+      <meshMatcapMaterial attach="material-1" matcap={matcap()} color={color('yellow')} />
+    </mesh>
+  )
+}
+
 const LAYERS = 4
 const STEP = (TREE.height - TREE.base) / (LAYERS + 0.7)
 
@@ -94,6 +105,7 @@ function Tree() {
           <meshMatcapMaterial matcap={matcap()} />
         </mesh>
       ))}
+      <Star />
       <Trunk />
     </>
   )

@@ -1,13 +1,13 @@
 /** The address of the tree, without anything after it. */
 export const pageUrl = () => new URL('.', location.href).href
 
-/** Links that open an app with a message ready to send. They can carry text, but no video. */
+/** Links that open an app with a post or message ready to send. They can carry text, but no video. */
 export function shareLinks(title: string, url: string) {
   const text = encodeURIComponent(`${title} ${url}`)
   return {
     whatsapp: `https://wa.me/?text=${text}`,
     x: `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
-    message: `sms:?&body=${text}`,
+    bluesky: `https://bsky.app/intent/compose?text=${text}`,
   }
 }
 

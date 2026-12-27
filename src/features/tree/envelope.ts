@@ -9,15 +9,18 @@ export const TREE = {
   radius: 1.6,
 } as const
 
+/** The star on top. Its middle sits a little above the tip of the tree. */
+export const STAR = { y: TREE.height + 0.1, radius: 0.3 } as const
+
 /** The size balls are drawn at. Each is then scaled to ballRadius on the tree, or to OPEN_SCALE when enlarged. */
 export const BALL_RADIUS = 0.27
 /** The size of a ball when there are only a few. */
 export const MAX_BALL_RADIUS = 0.432
 
-/** What has to stay on screen: the tree plus the balls that stick out of it. */
+/** What has to stay on screen: the tree, its star, and the balls that stick out of it. */
 export const BOUNDS = {
   width: (TREE.radius + MAX_BALL_RADIUS * 1.45) * 2,
-  height: TREE.height + 0.3,
+  height: STAR.y + STAR.radius + 0.12,
 } as const
 
 export const radiusAt = (y: number) =>

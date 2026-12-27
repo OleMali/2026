@@ -27,7 +27,6 @@
 .band {
   fill: none;
   stroke: color-mix(in srgb, var(--surface) 78%, transparent); /* It lies on top of the tree. */
-  stroke-linecap: round;
   pointer-events: stroke;
   cursor: text;
 }

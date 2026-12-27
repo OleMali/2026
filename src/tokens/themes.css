@@ -44,22 +44,22 @@
 }
 
 [data-theme='foil'] {
-  color-scheme: light;
-  --bg: var(--color-foil-mist);
-  --surface: rgb(255 255 255);
+  color-scheme: dark;
+  --bg: var(--color-foil-black);
+  --surface: var(--color-foil-night);
   --border: var(--color-foil-violet);
-  --fg: var(--color-foil-ink);
-  --fg-muted: rgb(34 37 58 / 0.75);
+  --fg: rgb(255 255 255);
+  --fg-muted: var(--color-foil-mist);
   --action-bg: rgb(255 255 255);
   --action-fg: var(--color-foil-ink);
-  --selected-bg: rgb(0 0 0 / 0.14);
-  --glass-bg: rgb(255 255 255 / 0.35);
-  --glass-edge: rgb(255 255 255 / 0.9);
-  --glass-shadow: rgb(0 0 0 / 0.18);
+  --selected-bg: rgb(255 255 255 / 0.2);
+  --glass-bg: rgb(255 255 255 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.4);
+  --glass-shadow: rgb(0 0 0 / 0.35);
   --scene-trunk: var(--color-foil-violet);
-  --scene-cap: var(--color-foil-ink);
+  --scene-cap: var(--color-foil-mist);
   --scene-shadow: var(--color-foil-shadow);
-  --scene-highlight: var(--color-foil-ink);
+  --scene-highlight: var(--color-foil-yellow);
   --scene-wire: var(--color-foil-violet);
   --scene-light: var(--color-foil-yellow);
   --scene-snow: rgb(255 255 255);

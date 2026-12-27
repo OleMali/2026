@@ -9,25 +9,24 @@ import { MAX_LENGTH, useTitle } from './useTitle'
 export interface TitleRowsProps {
   slot: number
   media: Media
-  layout: 'rows' | 'edge'
 }
 
-/** The title of the enlarged photo in straight rows, under its ball or along the lower right side. */
-export function TitleRows({ slot, media, layout }: TitleRowsProps) {
+/** The title of the enlarged photo in straight rows under its ball. */
+export function TitleRows({ slot, media }: TitleRowsProps) {
   const box = useRef<HTMLDivElement>(null)
   const { title, setTitle, isDoubleClick } = useTitle(media)
 
   useBallFrame(slot, (ball) => {
     const element = box.current!
-    element.style.maxWidth = `${rowsWidth(layout, ball, window.innerWidth)}px`
+    element.style.maxWidth = `${rowsWidth(ball, window.innerWidth)}px`
     const size = { width: element.offsetWidth, height: element.offsetHeight }
-    const { x, y, tilt, dots } = rowsPose(layout, ball, stage.outline, size)
-    element.style.transform = `translate(${ball.x + x}px, ${ball.y + y}px) rotate(${tilt}rad)`
+    const { x, y, dots } = rowsPose(ball, stage.outline, size)
+    element.style.transform = `translate(${ball.x + x}px, ${ball.y + y}px)`
     stage.dots = dots
   })
 
   return (
-    <div ref={box} className={styles.title} data-layout={layout} data-empty={!title || undefined}>
+    <div ref={box} className={styles.title} data-empty={!title || undefined}>
       {/* A textarea can't fit its own text. This copy gives the box its size. */}
       <span aria-hidden className={styles.copy}>
         {title || ' '}

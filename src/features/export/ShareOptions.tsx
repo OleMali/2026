@@ -16,7 +16,7 @@ export interface ShareOptionsProps {
   file: File | null
 }
 
-/** Copy link, WhatsApp, and X share the address. Instagram and messages share the video. */
+/** Instagram gets the video. The others get the address, because a link can't carry a video. */
 export function ShareOptions({ title, file }: ShareOptionsProps) {
   const [copied, setCopied] = useState<'link' | 'embed' | null>(null)
   const [status, setStatus] = useState('')
@@ -51,11 +51,6 @@ export function ShareOptions({ title, file }: ShareOptionsProps) {
     setStatus('Video saved. Add it to a new post on Instagram')
   }
 
-  const toMessage = () => {
-    if (file && canShareFile(file)) void shareFile(file)
-    else location.href = links.message
-  }
-
   return (
     <div>
       <ul className={styles.options}>
@@ -83,10 +78,10 @@ export function ShareOptions({ title, file }: ShareOptionsProps) {
           </a>
         </li>
         <li>
-          <button type="button" className={styles.option} disabled={!file} onClick={toMessage}>
-            <Tile icon="paper-plane-tilt" />
-            Send as message
-          </button>
+          <a className={styles.option} href={links.bluesky} target="_blank" rel="noreferrer">
+            <Tile icon="bluesky-logo" />
+            Bluesky
+          </a>
         </li>
         <li>
           <button type="button" className={styles.option} onClick={() => copy('embed')}>

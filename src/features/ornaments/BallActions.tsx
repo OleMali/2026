@@ -5,7 +5,7 @@ import { stage } from '@/features/tree/stage'
 import styles from './BallActions.module.css'
 import { startPhotoDrag } from './photoDrag'
 import { useOrnaments } from './store'
-import { arcPoint, arcRadius } from './titleArc'
+import { trackOf } from './titleLine'
 import { useBallFrame } from './useBallFrame'
 
 const EDGE = 8
@@ -30,7 +30,7 @@ function Actions({ slot }: { slot: number }) {
   useBallFrame(slot, (ball) => {
     const element = ref.current!
     const { offsetWidth: width, offsetHeight: height } = element
-    const dots = stage.dots ?? arcPoint(0, arcRadius(ball))
+    const dots = stage.dots ?? trackOf(ball).at(0)
     // The dots stay where they are. The tools open above them, clear of the title.
     const x = ball.x + dots.x - width / 2
     const y = ball.y + dots.y + width / 2 - height
