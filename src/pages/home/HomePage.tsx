@@ -84,6 +84,10 @@ export function HomePage() {
         <ExportButtons title={content.videoTitle} site={`${content.title} ${content.subtitle}`} />
         <UndoButton />
       </Glass>
+
+      <a className={styles.credit} href={content.credit.url} target="_blank" rel="noopener">
+        {content.credit.text}
+      </a>
     </main>
   )
 }

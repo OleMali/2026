@@ -163,6 +163,10 @@ npm run thumbnail -- path/to/tree.png
 
 [React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Base UI](https://base-ui.com), [Zustand](https://zustand.docs.pmnd.rs), [Mediabunny](https://mediabunny.dev), and [Vite](https://vite.dev). Icons are from [Phosphor](https://phosphoricons.com), bold weight (MIT). Titles are set in [Inter](https://rsms.me/inter/) (OFL).
 
-## License
+## Author and license
 
-[MIT](./LICENSE)
+Designed and built by [Sasha Malinovska](https://sashamalinovska.com).
+
+[MIT](./LICENSE): use it, change it, and share it, but keep the copyright notice.
+If you publish your own version, please also keep a visible credit:
+"Based on 2026 by Sasha Malinovska", linked to this repository.

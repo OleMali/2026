@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "A 3D Christmas tree that turns your photos and videos into ornaments.",
   "license": "MIT",
+  "author": "Sasha Malinovska (https://sashamalinovska.com)",
   "private": true,
   "type": "module",
   "scripts": {
