@@ -46,8 +46,10 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
   const texture = useMediaTexture(media)
   const open = useOrnaments((state) => state.open === slot)
   const raised = useOrnaments((state) => state.hovered === slot || state.dropTarget === slot || state.swapFrom === slot)
-  /** Being swapped, or about to receive a photo. */
-  const highlighted = useOrnaments((state) => [state.swapFrom, state.carrying, state.dropTarget].includes(slot))
+  /** Selected, being swapped, or about to receive a photo. */
+  const highlighted = useOrnaments(
+    (state) => state.allSelected || [state.swapFrom, state.carrying, state.dropTarget].includes(slot),
+  )
   const reduced = useReducedMotion()
   /** How far it was turned by hand, in radians. Every half turn shows the picture again. */
   const turned = useRef(0)

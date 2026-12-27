@@ -42,6 +42,8 @@ Open a ball and press the three dots next to its title for the rest:
 - **Swap two photos.** Press the arrows, then tap another ball. Or drag from the arrows straight to it.
 - **Delete it.** Press the bin. The ball goes too.
 
+To start over, press Ctrl+A or ⌘A to select every ball, then press Delete all.
+
 ### Change the tree
 
 - **Turn it.** Drag anywhere that isn't a ball, or swipe sideways on a touchpad. It keeps the speed you let go with.
@@ -59,7 +61,7 @@ Open a ball and press the three dots next to its title for the rest:
 
 ### Change your mind
 
-- **Undo.** Ctrl+Z or ⌘Z takes back a delete, a swap, a move, or a changed photo, until you close the page. On screens narrower than 800 px, an undo icon also shows above the toolbar for a few seconds after a delete.
+- **Undo.** Ctrl+Z or ⌘Z takes back a delete, even of everything, a swap, a move, or a changed photo, until you close the page. On screens narrower than 800 px, an undo icon also shows above the toolbar for a few seconds after a delete.
 
 ## Goals
 
@@ -158,7 +160,7 @@ npm run thumbnail -- path/to/tree.png
 
 ## Built with
 
-[React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Base UI](https://base-ui.com), [Zustand](https://zustand.docs.pmnd.rs), [Mediabunny](https://mediabunny.dev), and [Vite](https://vite.dev). Icons are from [Phosphor](https://phosphoricons.com), bold weight (MIT). Titles are set in [Inter](https://rsms.me/inter/) (OFL).
+[React](https://react.dev), [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs), [Base UI](https://base-ui.com), [Zustand](https://zustand.docs.pmnd.rs), [Mediabunny](https://mediabunny.dev), and [Vite](https://vite.dev). Icons are from [Phosphor](https://phosphoricons.com), bold weight (MIT). Titles are set in KyivType Sans by Dmitry Rastvortsev (free to use, not to modify).
 
 ## License
 

@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Glass } from '@/components/Glass'
 import { stage } from '@/features/tree/stage'
 import type { Media } from './slots'
 import styles from './TitleRows.module.css'
@@ -27,6 +28,7 @@ export function TitleRows({ slot, media }: TitleRowsProps) {
 
   return (
     <div ref={box} className={styles.title} data-empty={!title || undefined}>
+      <Glass aria-hidden className={styles.glass} />
       {/* A textarea can't fit its own text. This copy gives the box its size. */}
       <span aria-hidden className={styles.copy}>
         {title || ' '}

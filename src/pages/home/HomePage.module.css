@@ -70,6 +70,8 @@
 }
 
 .toolbar {
+  /* Foil's page is black. This looks the same on the lighter pages of other trees. */
+  --glass-bg: rgb(28 28 28 / 0.85);
   position: relative;
   z-index: 1;
   display: flex;
@@ -77,6 +79,7 @@
   gap: var(--space-1);
   max-width: 100%;
   padding: var(--space-2);
+  color: var(--fg);
 }
 
 /* The smallest phones: eight buttons in a row need every pixel. */

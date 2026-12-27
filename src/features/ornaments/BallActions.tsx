@@ -57,6 +57,7 @@ function Actions({ slot }: { slot: number }) {
           icon="dots-three"
           label="More"
           variant="ghost"
+          className={styles.dots}
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         />

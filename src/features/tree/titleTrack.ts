@@ -45,9 +45,9 @@ function createTrack(bottom: number, pieces: Piece[], snug: number, farthest: nu
   }
 }
 
-/** A circle. Titles may go a little past the middle of the ball. */
+/** A circle. A long title goes all the way around, up to the cap the ball hangs from. */
 function roundTrack(radius: number) {
-  const farthest = Math.PI * 0.65 * radius
+  const farthest = Math.PI * 0.86 * radius
   return createTrack(radius, [{ radius, angle: Math.PI }], farthest, farthest)
 }
 
@@ -68,6 +68,25 @@ function sidesTrack(corners: number, radius: number, gap: number, bend: number) 
 /** `gap` is from the ball to the line, `band` the height of the title. */
 export const titleTrack = (layout: TitleLayout, corners: number, radius: number, gap: number, band: number) =>
   layout === 'sides' ? sidesTrack(corners, radius, gap, band * 1.15) : roundTrack(radius + gap)
+
+/** The outline of the band behind a title. It bends with the track, and `corner` rounds its four corners. */
+export function bandOutline({ at }: Track, from: number, to: number, height: number, corner: number) {
+  const [middle, half, inner] = [(from + to) / 2, (to - from) / 2 - corner, height / 2 - corner]
+  const steps = (count: number) => Array.from({ length: count + 1 }, (_, i) => i / count)
+  const edge = steps(60).map((t) => ({ along: half * (2 * t - 1), out: height / 2 }))
+  const turn = steps(8).map((t) => ({
+    along: half + corner * Math.sin((t * Math.PI) / 2),
+    out: inner + corner * Math.cos((t * Math.PI) / 2),
+  }))
+  // Along the outside, around the right end, back along the inside, around the left end.
+  const right = turn.map(({ along, out }) => ({ along, out: -out })).reverse()
+  const back = edge.map(({ along, out }) => ({ along: -along, out: -out }))
+  const left = [
+    ...turn.map(({ along, out }) => ({ along: -along, out: -out })),
+    ...turn.map(({ along, out }) => ({ along: -along, out })).reverse(),
+  ]
+  return [...edge, ...turn, ...right, ...back, ...left].map(({ along, out }) => at(middle + along, out))
+}
 
 /** Smaller letters are fine up to a point. After that, the title goes further around the ball. */
 const STILL_EASY = 0.8

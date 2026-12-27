@@ -9,6 +9,7 @@ import { Garland } from './Garland'
 import { Snow } from './Snow'
 import { stage } from './stage'
 import { type TreeStyle, treeStyles, type TreeStyleValue } from './styles'
+import { useBackdrop } from './useBackdrop'
 import { useCarriedBall } from './useCarriedBall'
 import { useRecorder } from './useRecorder'
 import { useSharpZoom } from './useSharpZoom'
@@ -17,6 +18,7 @@ export function Scene({ treeStyle }: { treeStyle: TreeStyleValue }) {
   const tree = useRef<Group>(null)
   const style: TreeStyle = treeStyles.find(({ value }) => value === treeStyle) ?? treeStyles[0]
   useReflections()
+  useBackdrop()
   useRecorder()
   useSharpZoom()
   useCarriedBall()

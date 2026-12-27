@@ -1,4 +1,4 @@
-/* One block per tree style. Choosing a tree sets data-theme on <html>, and the page follows. */
+/* One block per tree style. Choosing a tree sets data-theme on <html>, and the page follows. The toolbar is always foil. */
 [data-theme='pixel'] {
   color-scheme: dark;
   --bg: var(--color-pixel-page);

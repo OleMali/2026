@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Color } from 'three'
 import { readToken } from '@/tokens/readToken'
 import { radiusAt, STAR, TREE } from '../envelope'
 import { hexagon } from './outlines'
@@ -45,6 +46,9 @@ function Star() {
 
 const STEP = (TREE.height - TREE.base) / prints.length
 
+/** Of the tree. The balls and the star stay bright. */
+const BRIGHTNESS = 0.42
+
 /** Separate printed drums with a small step between them. */
 function Tree() {
   return (
@@ -57,14 +61,14 @@ function Tree() {
         return (
           <mesh key={i} position-y={bottom + STEP / 2} rotation-y={i * 0.5}>
             <cylinderGeometry args={[upper, lower, STEP - 0.03, 64]} />
-            <PatternMaterial attach="material-0" map={printTexture(i, [around, 1])} />
-            <meshStandardMaterial attach="material-1" color={color(background)} />
-            <meshStandardMaterial attach="material-2" color={color(background)} />
+            <PatternMaterial attach="material-0" map={printTexture(i, [around, 1])} brightness={BRIGHTNESS} />
+            <meshStandardMaterial attach="material-1" color={new Color(color(background)).multiplyScalar(BRIGHTNESS)} />
+            <meshStandardMaterial attach="material-2" color={new Color(color(background)).multiplyScalar(BRIGHTNESS)} />
           </mesh>
         )
       })}
       <Star />
-      <Trunk />
+      <Trunk brightness={BRIGHTNESS} />
     </>
   )
 }

@@ -27,6 +27,7 @@ interface Press {
  * - drag a ball to hang it somewhere else
  * - click a ball to enlarge it, click anywhere else to put it back
  * - click any ball of an empty tree to choose the first photos
+ * - after Ctrl+A, click anywhere to let go of the selection
  * - drag the enlarged ball sideways to spin it
  * - after pressing swap, drag the highlighted ball to carry its photo to another one
  * - swipe sideways on a touchpad to turn the tree, or the enlarged ball
@@ -143,8 +144,10 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       }
       if (event.type === 'pointercancel') return
 
-      const { slots, busy, swapFrom, swap, setSwapFrom, setOpen, setDropTarget } = store()
-      if (swapFrom !== null) {
+      const { slots, busy, swapFrom, allSelected, rest, swap, setSwapFrom, setOpen, setDropTarget } = store()
+      if (allSelected) {
+        rest()
+      } else if (swapFrom !== null) {
         if (ball !== null && ball !== swapFrom) swap(swapFrom, ball)
         setSwapFrom(null)
         setDropTarget(null)
@@ -177,16 +180,23 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
     }
 
     const onKey = (event: KeyboardEvent) => {
-      const typing = event.target instanceof HTMLInputElement
-      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === 'z' && !typing) {
+      const target = event.target as Element
+      const elsewhere = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.closest?.('[role=dialog]')
+      // By code too: on a Ukrainian keyboard, for example, the A key types another letter.
+      const pressed = (letter: string) =>
+        (event.metaKey || event.ctrlKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        (event.key.toLowerCase() === letter || (event.code === `Key${letter.toUpperCase()}` && !/^[a-z]$/i.test(event.key)))
+      if (!elsewhere && pressed('z')) {
         event.preventDefault()
         store().undo()
-        return
+      } else if (!elsewhere && pressed('a')) {
+        event.preventDefault()
+        store().selectAll()
+      } else if (event.key === 'Escape') {
+        store().rest()
       }
-      if (event.key !== 'Escape') return
-      store().setSwapFrom(null)
-      store().setDropTarget(null)
-      store().setOpen(null)
     }
 
     element.addEventListener('pointerdown', onDown)

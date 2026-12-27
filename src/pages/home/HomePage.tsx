@@ -7,6 +7,7 @@ import { MusicPanel } from '@/features/music/MusicPanel'
 import { AddMediaButton } from '@/features/ornaments/AddMediaButton'
 import { BallActions } from '@/features/ornaments/BallActions'
 import { BallTitle } from '@/features/ornaments/BallTitle'
+import { DeleteAll } from '@/features/ornaments/DeleteAll'
 import { MediaSquare } from '@/features/ornaments/MediaSquare'
 import { MemoryCount } from '@/features/ornaments/MemoryCount'
 import { PhotoList } from '@/features/ornaments/PhotoList'
@@ -63,6 +64,7 @@ export function HomePage() {
         <p className={styles.subtitle}>{content.subtitle}</p>
         <div role="status" className={styles.status}>
           <MemoryCount />
+          <DeleteAll />
           {notice && <p className={styles.notice}>{notice}</p>}
         </div>
       </header>
@@ -74,7 +76,8 @@ export function HomePage() {
       <MediaSquare />
       <MusicPanel uri={track} open={musicOpen} onClose={closeMusic} onChange={setTrack} />
 
-      <Glass role="group" aria-label="Tree options" className={styles.toolbar}>
+      {/* Always in the colors of Foil, so it stays the same when the tree changes. */}
+      <Glass role="group" aria-label="Tree options" data-theme="foil" className={styles.toolbar}>
         <AddMediaButton />
         <SegmentedControl label="Tree style" options={treeOptions} value={treeStyle} onChange={setTreeStyle} />
         <MusicButton open={musicOpen} onClick={toggleMusic} />

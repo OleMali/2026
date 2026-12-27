@@ -64,6 +64,22 @@ describe('undo', () => {
     expect(ids()).toEqual(['a', 'b', 'c', 'd'])
   })
 
+  it('brings back everything after Delete all, also when there was no room at first', () => {
+    const { selectAll, removeAll, undo } = useOrnaments.getState()
+    useOrnaments.setState({ slots: [media('a'), media('b')] })
+    selectAll()
+    expect(useOrnaments.getState().allSelected).toBe(true)
+    removeAll()
+    expect(ids()).toEqual([])
+    expect(useOrnaments.getState().allSelected).toBe(false)
+    useOrnaments.setState({ slots: Array.from({ length: MAX_BALLS - 1 }, (_, i) => media(String(i))) })
+    undo()
+    expect(ids()).toHaveLength(MAX_BALLS - 1)
+    useOrnaments.setState({ slots: [media('c')] })
+    undo()
+    expect(ids()).toEqual(['a', 'b', 'c'])
+  })
+
   it('takes back a swap after one of the photos got a title', () => {
     useOrnaments.setState({ slots: [media('a'), media('b')] })
     const { setTitle, swap, undo } = useOrnaments.getState()

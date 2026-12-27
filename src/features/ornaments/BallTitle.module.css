@@ -17,17 +17,43 @@
   }
 }
 
+/* An SVG can't blur what is behind it. This can, cut to the shape of the band. */
+.glass {
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  background: color-mix(in srgb, var(--surface) 60%, transparent); /* Titles must stay readable on a bright tree. */
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  pointer-events: none;
+  transition: opacity var(--duration-popover) var(--ease-out);
+}
+
+@starting-style {
+  .glass {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 .title text {
   fill: var(--fg);
   font-family: var(--font-title);
-  font-style: italic;
   white-space: pre;
 }
 
 .band {
-  fill: none;
-  stroke: color-mix(in srgb, var(--surface) 78%, transparent); /* It lies on top of the tree. */
-  pointer-events: stroke;
+  fill: transparent;
+  stroke: rgb(from var(--glass-edge) r g b / 0.3);
+  pointer-events: fill;
   cursor: text;
 }
 

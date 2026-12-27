@@ -1,4 +1,4 @@
-@import '@fontsource-variable/inter/wght-italic.css';
+@import './fonts.css';
 @import './primitives.css';
 @import './semantic.css';
 @import './themes.css';

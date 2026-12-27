@@ -16,6 +16,8 @@ interface OrnamentsState {
   open: number | null
   /** The ball waiting for a partner after its swap button was pressed. It is highlighted. */
   swapFrom: number | null
+  /** Every ball is selected and highlighted, ready to be deleted at once. */
+  allSelected: boolean
   /** The ball whose photo is being dragged. */
   carrying: number | null
   /** The ball under a dragged photo. */
@@ -34,6 +36,8 @@ interface OrnamentsState {
   /** Puts something else in a ball. An empty one gets its first photo. */
   replace: (slot: number, file: File) => Promise<void>
   remove: (slot: number) => void
+  selectAll: () => void
+  removeAll: () => void
   swap: (a: number, b: number) => void
   setTitle: (id: string, title: string) => void
   /** Hangs a ball somewhere else on the tree. */
@@ -43,6 +47,8 @@ interface OrnamentsState {
   /** Hides the Undo button. Ctrl+Z still works. */
   forgetDeleted: () => void
   forgetUploaded: () => void
+  /** Lets go of everything that is open or selected. */
+  rest: () => void
   setHovered: (slot: number | null) => void
   setOpen: (slot: number | null) => void
   setSwapFrom: (slot: number | null) => void
@@ -51,21 +57,30 @@ interface OrnamentsState {
 }
 
 /**
- * How to reverse each change. Steps, not snapshots: photos added after a delete stay when the delete is undone.
+ * How to reverse each change. null means there is no room for it now. Steps, not snapshots: photos added after a delete stay when the delete is undone.
  * Kept until the page closes.
  */
-const undos: ((slots: Slots) => Slots)[] = []
+const undos: ((slots: Slots) => Slots | null)[] = []
 
 /** By id: giving a photo a title makes a new object. */
 const indexOf = (slots: Slots, { id }: Media) => slots.findIndex((media) => media.id === id)
 
-const atRest = { hovered: null, open: null, swapFrom: null, carrying: null, dropTarget: null, notice: '' }
+const atRest = {
+  hovered: null,
+  open: null,
+  swapFrom: null,
+  allSelected: false,
+  carrying: null,
+  dropTarget: null,
+  notice: '',
+}
 
 export const useOrnaments = create<OrnamentsState>((set, get) => ({
   slots: [],
   hovered: null,
   open: null,
   swapFrom: null,
+  allSelected: false,
   carrying: null,
   dropTarget: null,
   deleted: 0,
@@ -77,7 +92,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   add: async (files) => {
     if (!files.length) return
     const room = MAX_BALLS - get().slots.length
-    set({ busy: true, notice: '', uploaded: 0 })
+    set({ busy: true, notice: '', uploaded: 0, allSelected: false })
     const prepare = async (file: File) => {
       const media = await prepareMedia(file)
       set({ uploaded: Math.min(get().uploaded + 1, room) })
@@ -118,6 +133,16 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     undos.push((slots) => insertSlot(slots, slot, media))
   },
 
+  selectAll: () => get().slots.length > 0 && set({ ...atRest, allSelected: true }),
+
+  removeAll: () => {
+    const all = get().slots
+    if (all.length === 0) return
+    all.forEach(releaseMediaUrl)
+    set({ slots: [], ...atRest, deleted: get().deleted + 1 })
+    undos.push((slots) => (all.length + slots.length > MAX_BALLS ? null : [...all, ...slots]))
+  },
+
   swap: (a, b) => {
     const [first, second] = [get().slots[a], get().slots[b]]
     set({ slots: swapSlots(get().slots, a, b), ...atRest, deleted: 0 })
@@ -147,6 +172,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     const last = undos.at(-1)
     if (!last) return
     const slots = last(get().slots)
+    if (!slots) return set({ notice: `The tree holds ${MAX_BALLS}. Delete some to bring the others back.` })
     if (slots === get().slots && slots.length === MAX_BALLS) {
       return set({ notice: `The tree holds ${MAX_BALLS}. Delete one to bring the other back.` })
     }
@@ -157,6 +183,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   forgetDeleted: () => set({ deleted: 0 }),
   forgetUploaded: () => set({ uploaded: 0 }),
 
+  rest: () => set(atRest),
   setHovered: (hovered) => get().hovered !== hovered && set({ hovered }),
   setOpen: (open) => set({ open, hovered: null }),
   setSwapFrom: (swapFrom) => set({ swapFrom }),

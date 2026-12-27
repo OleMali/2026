@@ -4,7 +4,7 @@ import { stage } from '@/features/tree/stage'
 import styles from './BallTitle.module.css'
 import type { Media } from './slots'
 import { useOrnaments } from './store'
-import { BAND, layoutTitle, trackOf, trackPath } from './titleLine'
+import { BAND, bandPath, layoutTitle, trackOf, trackPath } from './titleLine'
 import { TitleRows } from './TitleRows'
 import { useBallFrame } from './useBallFrame'
 import { MAX_LENGTH, useTitle } from './useTitle'
@@ -17,7 +17,7 @@ export function BallTitle({ layout }: { layout: TitleLayout }) {
   const media = useOrnaments((state) => (state.open === null ? undefined : state.slots[state.open]))
   if (slot === null || !media) return null
   if (layout === 'rows') return <TitleRows key={media.id} slot={slot} media={media} />
-  return <CurvedTitle key={media.id} slot={slot} media={media} layout={layout} />
+  return <CurvedTitle key={media.id} slot={slot} media={media} />
 }
 
 /**
@@ -25,10 +25,11 @@ export function BallTitle({ layout }: { layout: TitleLayout }) {
  * Browsers can't edit text on a curve. A real but invisible input takes the typing,
  * and the curve shows its text, cursor, and selection.
  */
-function CurvedTitle({ slot, media, layout }: { slot: number; media: Media; layout: TitleLayout }) {
+function CurvedTitle({ slot, media }: { slot: number; media: Media }) {
   const pathId = `title-${useId().replace(/[^\w-]/g, '')}`
   const svg = useRef<SVGSVGElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const glass = useRef<HTMLDivElement>(null)
   const band = useRef<SVGPathElement>(null)
   const selected = useRef<SVGPathElement>(null)
   const line = useRef<SVGPathElement>(null)
@@ -49,7 +50,12 @@ function CurvedTitle({ slot, media, layout }: { slot: number; media: Media; layo
 
     svg.current!.style.transform = `translate(${ball.x}px, ${ball.y}px)`
     input.current!.style.transform = `translate(${ball.x}px, ${ball.y + track.at(0).y - BAND / 2}px)`
-    band.current!.setAttribute('d', trackPath(track, bandFrom, bandTo))
+    band.current!.setAttribute('d', bandPath(track, bandFrom, bandTo))
+    const reach = track.at(0).y + BAND * 2 // Far enough for the band on every side.
+    const pane = glass.current!.style
+    pane.width = pane.height = `${reach * 2}px`
+    pane.transform = `translate(${ball.x - reach}px, ${ball.y - reach}px)`
+    pane.clipPath = `path('${bandPath(track, bandFrom, bandTo, reach)}')`
 
     // Letters stand on the line, so it runs a little lower than the middle of the band, which makes it longer.
     // The path goes past the last letter, or rounding could cut it off.
@@ -104,6 +110,7 @@ function CurvedTitle({ slot, media, layout }: { slot: number; media: Media; layo
           if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur()
         }}
       />
+      <div ref={glass} aria-hidden className={styles.glass} />
       <svg
         ref={svg}
         aria-hidden
@@ -114,7 +121,7 @@ function CurvedTitle({ slot, media, layout }: { slot: number; media: Media; layo
         <defs>
           <path ref={line} id={pathId} />
         </defs>
-        <path ref={band} className={styles.band} strokeWidth={BAND} strokeLinecap={layout === 'sides' ? 'square' : 'round'} />
+        <path ref={band} className={styles.band} />
         <path ref={selected} className={styles.selected} strokeWidth={BAND - 8} />
         <text ref={ruler} className={styles.ruler}>
           {title}

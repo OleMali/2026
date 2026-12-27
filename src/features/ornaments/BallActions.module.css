@@ -10,11 +10,16 @@
   --glass-bg: color-mix(in srgb, var(--surface) 78%, transparent);
   --control-size: 1.625rem;
   display: flex;
-  flex-direction: column-reverse; /* Opens upward. */
+  flex-direction: column;
   padding: 0.125rem;
   transition:
     transform var(--duration-popover) var(--ease-out),
     opacity var(--duration-popover) var(--ease-out);
+}
+
+/* First for the keyboard, last on the screen: the tools open above it. */
+.dots {
+  order: 1;
 }
 
 .bar button {

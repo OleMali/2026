@@ -11,6 +11,8 @@ import { Trunk } from './Trunk'
 
 const color = (name: string) => readToken(`--color-pixel-${name}`)
 const CELL = 0.17
+/** Of the tree. The light would wash out deep colors. */
+const BRIGHTNESS = 0.38
 
 /** Every grid cell on the surface of the cone. Hidden ones inside are skipped. */
 function surfaceCells() {
@@ -75,11 +77,10 @@ function Tree() {
     <>
       <instancedMesh ref={ref} args={[undefined, undefined, cells.length]} frustumCulled={false}>
         <boxGeometry args={[CELL * 0.96, CELL * 0.96, CELL * 0.96]} />
-        {/* The light would wash out deep colors. */}
-        <meshStandardMaterial color={[0.75, 0.75, 0.75]} roughness={0.7} envMapIntensity={0.3} />
+        <meshStandardMaterial color={[BRIGHTNESS, BRIGHTNESS, BRIGHTNESS]} roughness={0.7} envMapIntensity={0.3} />
       </instancedMesh>
       <Star />
-      <Trunk />
+      <Trunk brightness={0.48} />
     </>
   )
 }
