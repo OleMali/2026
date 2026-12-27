@@ -8,6 +8,7 @@ import { AddMediaButton } from '@/features/ornaments/AddMediaButton'
 import { BallActions } from '@/features/ornaments/BallActions'
 import { BallTitle } from '@/features/ornaments/BallTitle'
 import { MediaSquare } from '@/features/ornaments/MediaSquare'
+import { MemoryCount } from '@/features/ornaments/MemoryCount'
 import { PhotoList } from '@/features/ornaments/PhotoList'
 import { UndoButton } from '@/features/ornaments/UndoButton'
 import { useOrnaments } from '@/features/ornaments/store'
@@ -60,9 +61,10 @@ export function HomePage() {
       <header className={styles.header}>
         <h1 className={styles.title}>{content.title}</h1>
         <p className={styles.subtitle}>{content.subtitle}</p>
-        <p role="status" className={styles.notice}>
-          {notice}
-        </p>
+        <div role="status" className={styles.status}>
+          <MemoryCount />
+          {notice && <p className={styles.notice}>{notice}</p>}
+        </div>
       </header>
 
       <div ref={frame} className={styles.stage} />

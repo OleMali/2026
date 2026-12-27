@@ -26,7 +26,7 @@ npm run dev
 
 ### Add your memories
 
-- **Add photos and videos.** On an empty tree, press any ball. Later, press the plus in the toolbar, then the square at the bottom left. A phone opens your gallery. On a computer, choose files from a folder, or drop them anywhere on the page. Each one gets its own ball, up to 50. The balls resize and spread out to fit.
+- **Add photos and videos.** On an empty tree, press any ball. Later, press the plus in the toolbar, then the square at the bottom left. A phone opens your gallery. On a computer, choose files from a folder, or drop them anywhere on the page. Each one gets its own ball, up to 50. The balls resize and spread out to fit, and a chip under the title counts them.
 - **Come back later.** Your photos, titles, tree style, and song are still there after a reload, in the same browser.
 
 ### Play with the balls

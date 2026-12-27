@@ -49,11 +49,17 @@
 }
 
 /* Out of the flow, so a message never moves the tree. */
-.notice {
+.status {
   position: absolute;
   top: calc(100% + var(--space-2));
-  width: max-content;
-  max-width: min(40ch, 100%);
+  display: grid;
+  gap: var(--space-2);
+  justify-items: inherit;
+  width: 100%;
+}
+
+.notice {
+  max-width: 40ch;
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
