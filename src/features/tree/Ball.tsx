@@ -10,6 +10,7 @@ import { OPEN_TURN, openPosition, restingTurn } from './ballPose'
 import { BallShadow } from './BallShadow'
 import { BALL_RADIUS } from './envelope'
 import type { BallGeometry } from './flatBall'
+import { GlassRim } from './GlassRim'
 import { hangAt } from './hang'
 import { HangingTitle } from './HangingTitle'
 import { stage } from './stage'
@@ -141,6 +142,7 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
             <treeStyle.BallMaterial slot={slot} />
           )}
         </mesh>
+        {texture && <GlassRim geometry={geometry.rim} photo={texture} />}
         <mesh geometry={geometry.edge}>
           <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
         </mesh>

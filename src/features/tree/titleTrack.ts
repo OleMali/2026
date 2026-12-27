@@ -61,12 +61,14 @@ function sidesTrack(corners: number, radius: number, gap: number, bend: number) 
   return createTrack(bottom, pieces, 1.5 * round * turn + 2 * length)
 }
 
-/** Along straight sides, letters look further away than around a circle. This part of the band moves them closer. */
+/** In the middle of its band, a title looks too far from the ball. This part of the band moves it closer, the same in every style. */
 export const CLOSER = 0.25
 
 /** `gap` is from the ball to the line, `band` the height of the title. */
 export const titleTrack = (layout: TitleLayout, corners: number, radius: number, gap: number, band: number) =>
-  layout === 'sides' ? sidesTrack(corners, radius, gap - band * CLOSER, band * 1.15) : roundTrack(radius + gap)
+  layout === 'sides'
+    ? sidesTrack(corners, radius, gap - band * CLOSER, band * 1.15)
+    : roundTrack(radius + gap - band * CLOSER)
 
 /** 1 is full size. Letters get smaller only when a title has nowhere left to go. `beside` is the room needed after it. */
 export const titleScale = (length: number, { farthest }: Track, beside: number) =>

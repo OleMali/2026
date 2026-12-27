@@ -20,7 +20,7 @@ import { postLinks, signature } from '@/features/export/shareLinks'
 import { rowsPose, rowsWidth } from '@/features/ornaments/rowsPose'
 import { ballLayout, ballRadius } from '@/features/tree/ballLayout'
 import { clipLayout } from '@/features/tree/clipLayout'
-import { serrated } from '@/features/tree/styles/outlines'
+import { hexagon, inset, outwardOf, pixelated, serrated } from '@/features/tree/styles/outlines'
 import { BOUNDS, radiusAt } from '@/features/tree/envelope'
 import { wrapRows } from '@/features/tree/drawTitle'
 import { CLOSER, titleTrack } from '@/features/tree/titleTrack'
@@ -160,6 +160,18 @@ describe('postLinks', () => {
     expect(text).toBe(`Created in 2026 in your memories: ${url}`)
     const { whatsapp, x, bluesky } = postLinks(text)
     for (const link of [whatsapp, x, bluesky]) expect(new URL(link).searchParams.get('text')).toBe(text)
+  })
+})
+
+describe('inset', () => {
+  it('moves every side inward by the same distance, whatever the shape', () => {
+    for (const outline of [hexagon, pixelated, serrated]) {
+      const inner = inset(outline, 0.1)
+      outline.forEach((from, i) => {
+        const [x, y] = outwardOf(from, outline[(i + 1) % outline.length]!)
+        expect((from[0] - inner[i]![0]) * x + (from[1] - inner[i]![1]) * y).toBeCloseTo(0.1)
+      })
+    }
   })
 })
 

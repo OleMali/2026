@@ -1,6 +1,21 @@
 /** The outline of a ball: points on a circle of radius 1, counterclockwise. Straight lines connect them. */
 export type Outline = readonly (readonly [x: number, y: number])[]
 
+/** Points away from the shape, at a right angle to one of its sides. */
+export const outwardOf = ([ax, ay]: Outline[number], [bx, by]: Outline[number]) => {
+  const length = Math.hypot(bx - ax, by - ay)
+  return [(by - ay) / length, (ax - bx) / length] as const
+}
+
+/** The same shape with every side moved inward by `depth`. */
+export const inset = (outline: Outline, depth: number): Outline =>
+  outline.map((point, i) => {
+    const [ax, ay] = outwardOf(outline.at(i - 1)!, point)
+    const [bx, by] = outwardOf(point, outline[(i + 1) % outline.length]!)
+    const reach = depth / (1 + ax * bx + ay * by)
+    return [point[0] - (ax + bx) * reach, point[1] - (ay + by) * reach] as const
+  })
+
 const polygon = (corners: number): Outline =>
   Array.from({ length: corners }, (_, i) => {
     const angle = Math.PI / 2 + (i / corners) * Math.PI * 2 // The first corner is on top, where the ball hangs.

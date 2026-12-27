@@ -1,6 +1,6 @@
 import type { TitleLayout } from './ballPose'
 import type { Outline } from './styles/outlines'
-import { titleTrack } from './titleTrack'
+import { CLOSER, titleTrack } from './titleTrack'
 
 /*
  * The title under a hanging ball. Every length is in ball radii, from the middle of the ball.
@@ -84,8 +84,8 @@ export function drawTitle(
     writeAll()
   }
 
+  const band = size * LINE + PADDING / 2
   if (layout !== 'rows') {
-    const band = size * LINE + PADDING / 2
     const track = titleTrack(layout, outline.length, 1, GAP + band / 2, band)
     let letters = [...title]
     while (letters.length > 1 && measure(letters.join('')) > 2 * track.farthest) letters = [...letters.slice(0, -2), '…']
@@ -107,8 +107,7 @@ export function drawTitle(
   const lowest = Math.min(...outline.map((point) => point[1]))
   const rows = wrapRows(title, measure, rowWidth(size)).slice(0, MOST_ROWS)
 
-  context.save()
-  context.translate(0, -lowest + GAP)
-  withGlow(() => rows.forEach((row, i) => write(row, 0, PADDING / 2 + (i + 0.76) * size * LINE)))
-  context.restore()
+  // The first row is as far from the ball as a title that follows its shape.
+  const first = -lowest + GAP + band * (0.5 - CLOSER) + size * 0.35
+  withGlow(() => rows.forEach((row, i) => write(row, 0, first + i * size * LINE)))
 }
