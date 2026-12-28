@@ -67,13 +67,15 @@ export function HomePage() {
         <h1 className={styles.title}>{content.title}</h1>
         <p className={styles.subtitle}>{content.subtitle}</p>
         <div role="status" className={styles.status}>
-          <MemoryCount />
           <DeleteAll />
           <Notice />
         </div>
       </header>
 
       <div ref={frame} className={styles.stage} />
+      <div role="status" className={styles.count}>
+        <MemoryCount />
+      </div>
       <PhotoList />
       <BallActions />
       <BallTitle layout={titleLayout} />
