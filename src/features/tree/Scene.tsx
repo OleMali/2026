@@ -10,10 +10,12 @@ import { fitCamera } from './fitCamera'
 import { Garland } from './Garland'
 import { Snow } from './Snow'
 import { stage } from './stage'
+import { StarGlow } from './StarGlow'
 import { type TreeStyle, treeStyles, type TreeStyleValue } from './styles'
 import { useCarriedBall } from './useCarriedBall'
 import { useRecorder } from './useRecorder'
 import { useSharpZoom } from './useSharpZoom'
+import { GLOW_AT, GLOW_FADE, vanishClock } from './vanish'
 
 export function Scene({ treeStyle }: { treeStyle: TreeStyleValue }) {
   const tree = useRef<Group>(null)
@@ -26,6 +28,7 @@ export function Scene({ treeStyle }: { treeStyle: TreeStyleValue }) {
   useCarriedBall()
 
   useFrame(({ camera, size }, delta) => {
+    advanceVanish(delta)
     // On phones, narrower trees come closer. Gently, because the balls are still moving to their new places.
     width.current = MathUtils.damp(width.current, treeWidth(count), 6, delta)
     const { y, distance } = stage.frame
@@ -53,9 +56,19 @@ export function Scene({ treeStyle }: { treeStyle: TreeStyleValue }) {
         <Garland />
         <Balls treeStyle={style} />
       </group>
+      <StarGlow />
       <Snow square={style.pixelated} />
     </Fragment>
   )
+}
+
+function advanceVanish(delta: number) {
+  const { vanishing, slots } = useOrnaments.getState()
+  const running = vanishClock.time >= 0
+  if (!running) vanishClock.time = vanishing ? 0 : -1
+  // The glow fades after the photos are gone. An undo stops everything.
+  else if ((!vanishing && slots.length > 0) || vanishClock.time > GLOW_AT + GLOW_FADE) vanishClock.time = -1
+  else vanishClock.time += delta
 }
 
 /** Glass needs something to reflect. This room is generated, so there is no HDR file to download. */

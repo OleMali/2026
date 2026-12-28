@@ -1,17 +1,18 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
-import { CanvasTexture, type Group, MathUtils, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
+import { CanvasTexture, type Group, MathUtils, type MeshBasicMaterial, type PerspectiveCamera, SRGBColorSpace, Vector3 } from 'three'
 import { readToken } from '@/tokens/readToken'
 import { drawTitle, titleArea } from './drawTitle'
 import { BALL_RADIUS } from './envelope'
 import { stage } from './stage'
 import type { TreeStyle } from './styles'
+import type { VanishUniforms } from './vanish'
 
 /** Pixels, the same on every ball. The title of the enlarged ball has this size too. */
 const FONT_SIZE = 14
 /** In ball radii. On phones and full trees the balls are small, and so are all their titles, or they wouldn't fit. */
 const BIGGEST = 0.3
-/** Texture pixels per ball radius. Sharp on a big screen, and still small enough for 50 balls. */
+/** Texture pixels per ball radius. Sharp on a big screen, and still small enough for 100 balls. */
 const DETAIL = 170
 /** Toward the viewer. The tree gets wider below a ball and would cut into its title. */
 const FORWARD = 0.2
@@ -23,17 +24,20 @@ interface HangingTitleProps {
   treeStyle: TreeStyle
   /** 1 is a ball of BALL_RADIUS. */
   size: number
+  vanish: VanishUniforms
 }
 
 /** The title under a ball on the tree. Part of the scene, so balls in front cover it and the video shows it. */
-export function HangingTitle({ title, treeStyle, size }: HangingTitleProps) {
+export function HangingTitle({ title, treeStyle, size, vanish }: HangingTitleProps) {
   const group = useRef<Group>(null)
+  const material = useRef<MeshBasicMaterial>(null)
   /** What the picture was drawn for: the letter size in the middle of the tree, and how much further away the ball was. */
   const [drawn, setDrawn] = useState<{ middle: number; away: number } | null>(null)
   const [picture, setPicture] = useState<{ texture: CanvasTexture; area: ReturnType<typeof titleArea> } | null>(null)
   const font = drawn && drawn.middle * drawn.away
 
   useFrame(({ camera, size: screen }) => {
+    if (material.current) material.current.opacity = Math.max(0, 1 - vanish.gone.value * 2.5)
     const { fov, position } = camera as PerspectiveCamera
     const away = (position.z - group.current!.getWorldPosition(point).z) / position.z
     const pixelsPerWorld = screen.height / (2 * Math.tan(MathUtils.degToRad(fov / 2)) * position.z)
@@ -80,7 +84,7 @@ export function HangingTitle({ title, treeStyle, size }: HangingTitleProps) {
           scale={[picture.area.width * BALL_RADIUS, (picture.area.up + picture.area.down) * BALL_RADIUS, 1]}
         >
           <planeGeometry />
-          <meshBasicMaterial map={picture.texture} transparent depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial ref={material} map={picture.texture} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       )}
     </group>

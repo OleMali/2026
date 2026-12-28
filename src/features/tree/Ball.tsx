@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
-import { DoubleSide, type Group, MathUtils, type PerspectiveCamera, Vector3 } from 'three'
+import { DoubleSide, type Group, MathUtils, type Mesh, type PerspectiveCamera, Vector3 } from 'three'
 import { useOrnaments } from '@/features/ornaments/store'
 import type { Media } from '@/features/ornaments/slots'
 import { useReducedMotion } from '@/lib/useReducedMotion'
@@ -8,15 +8,18 @@ import { readToken } from '@/tokens/readToken'
 import type { BallPosition } from './ballLayout'
 import { OPEN_TURN, openPosition, restingTurn } from './ballPose'
 import { BallShadow } from './BallShadow'
+import { Dust } from './Dust'
 import { BALL_RADIUS } from './envelope'
 import type { BallGeometry } from './flatBall'
 import { GlassRim } from './GlassRim'
 import { hangAt } from './hang'
 import { HangingTitle } from './HangingTitle'
+import { PhotoMaterial } from './PhotoMaterial'
 import { stage } from './stage'
 import type { TreeStyle } from './styles'
 import { CARRY_LIFT } from './useCarriedBall'
 import { useMediaTexture } from './useMediaTexture'
+import { burned, useVanishUniforms, vanishClock, waveAt } from './vanish'
 
 const UP = new Vector3(0, 1, 0)
 const point = new Vector3()
@@ -26,6 +29,8 @@ const place = new Vector3()
 const LIFT = 0.6
 /** And this many more for each layer. */
 const LAYER = 0.4
+/** With more balls than this, each is small enough for a smaller picture. All together they take as much memory as before. */
+const CROWDED = 50
 /** Seconds a ball stays where a hand left it before it turns back to a face. */
 const REST = 0.25
 
@@ -33,6 +38,8 @@ interface BallProps {
   slot: number
   /** null is a plain ball. */
   media: Media | null
+  /** How many balls hang on the tree. */
+  count: number
   /** 1 is a ball of BALL_RADIUS. */
   size: number
   position: BallPosition
@@ -40,17 +47,21 @@ interface BallProps {
   treeStyle: TreeStyle
 }
 
-export function Ball({ slot, media, size, position, geometry, treeStyle }: BallProps) {
+export function Ball({ slot, media, count, size, position, geometry, treeStyle }: BallProps) {
   const group = useRef<Group>(null)
   const body = useRef<Group>(null)
   const label = useRef<Group>(null)
-  const texture = useMediaTexture(media)
+  const cap = useRef<Group>(null)
+  const edge = useRef<Mesh>(null)
   const open = useOrnaments((state) => state.open === slot)
+  const texture = useMediaTexture(media, count > CROWDED && !open)
   const raised = useOrnaments((state) => state.hovered === slot || state.dropTarget === slot || state.swapFrom === slot)
   /** Selected, being swapped, or about to receive a photo. */
   const highlighted = useOrnaments(
     (state) => state.allSelected || [state.swapFrom, state.carrying, state.dropTarget].includes(slot),
   )
+  const vanishing = useOrnaments((state) => state.vanishing && media !== null)
+  const vanish = useVanishUniforms(slot, treeStyle.pixelated)
   const reduced = useReducedMotion()
   /** How far it was turned by hand, in radians. Every half turn shows the picture again. */
   const turned = useRef(0)
@@ -84,6 +95,16 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
       const lift = (carried ? CARRY_LIFT : LIFT + (media?.place?.layer ?? 0) * LAYER) * BALL_RADIUS * size
       place.set(spot.x - Math.sin(stage.rotation) * lift, spot.y, spot.z + Math.cos(stage.rotation) * lift)
     }
+    // An undo in the middle of it brings the photo back the same way.
+    const { gone, age } = vanish
+    age.value = vanishing ? vanishClock.time - waveAt(spot.y) : 0
+    gone.value = vanishing ? burned(age.value) : MathUtils.damp(gone.value, 0, speed, delta)
+    if (gone.value < 0.001) gone.value = 0
+    scale *= 1 + Math.sin(gone.value * Math.PI) * 0.03
+    const left = Math.max(0.001, 1 - gone.value)
+    cap.current!.scale.setScalar(left)
+    edge.current!.scale.z = left
+
     ball.scale.setScalar(MathUtils.damp(ball.scale.x, scale, speed, delta))
     // A carried ball keeps up with the finger.
     ball.position.lerp(place, carried ? 1 - Math.exp(-40 * delta) : ease)
@@ -125,7 +146,7 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
       x: view.x + (((point.x + 1) / 2) * screen.width) / view.zoom,
       y: view.y + (((1 - point.y) / 2) * screen.height) / view.zoom,
       radius: (((BALL_RADIUS * ball.scale.x) / distance) * camera.projectionMatrix.elements[5]! * screen.height) / 2 / view.zoom,
-      depth,
+      depth: vanishing ? -1 : depth, // What is disappearing can't be picked.
       open,
     }
   })
@@ -135,15 +156,16 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
       <group ref={body}>
         <mesh geometry={geometry.faces}>
           {texture ? (
-            // No light and no tone mapping: the photo keeps its own colors.
-            // The key forces a new shader: a material compiled without a map can't gain one.
-            <meshBasicMaterial key="photo" map={texture} toneMapped={false} />
+            <PhotoMaterial photo={texture} vanish={vanish} />
           ) : (
             <treeStyle.BallMaterial slot={slot} />
           )}
         </mesh>
-        {texture && <GlassRim geometry={geometry.rim} photo={texture} />}
-        <mesh geometry={geometry.edge}>
+        {texture && <GlassRim geometry={geometry.rim} photo={texture} vanish={vanish} />}
+        {texture && (
+          <Dust photo={texture} outline={treeStyle.outline} balls={count} vanish={vanish} visible={vanishing} />
+        )}
+        <mesh ref={edge} geometry={geometry.edge}>
           <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
         </mesh>
         {highlighted ? (
@@ -151,19 +173,21 @@ export function Ball({ slot, media, size, position, geometry, treeStyle }: BallP
             <meshBasicMaterial color={readToken('--scene-highlight')} side={DoubleSide} />
           </mesh>
         ) : (
-          <BallShadow geometry={geometry.shadow} />
+          <BallShadow geometry={geometry.shadow} vanish={vanish} />
         )}
-        <mesh position-y={geometry.top + 0.02}>
-          <cylinderGeometry args={[0.055, 0.065, 0.07, 16]} />
-          <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
-        </mesh>
-        <mesh position-y={geometry.top + 0.075}>
-          <torusGeometry args={[0.03, 0.008, 8, 20]} />
-          <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
-        </mesh>
+        <group ref={cap} position-y={geometry.top}>
+          <mesh position-y={0.02}>
+            <cylinderGeometry args={[0.055, 0.065, 0.07, 16]} />
+            <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
+          </mesh>
+          <mesh position-y={0.075}>
+            <torusGeometry args={[0.03, 0.008, 8, 20]} />
+            <meshStandardMaterial color={readToken('--scene-cap')} roughness={0.4} />
+          </mesh>
+        </group>
       </group>
       <group ref={label}>
-        {media?.title?.trim() && <HangingTitle title={media.title.trim()} treeStyle={treeStyle} size={size} />}
+        {media?.title?.trim() && <HangingTitle title={media.title.trim()} treeStyle={treeStyle} size={size} vanish={vanish} />}
       </group>
     </group>
   )

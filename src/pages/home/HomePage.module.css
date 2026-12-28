@@ -13,11 +13,6 @@
   pointer-events: none; /* Drags that start between the controls belong to the tree. */
 }
 
-/* The broom is in the bottom left corner once there is something to delete. */
-.page[data-filled] {
-  --corner-room: calc(2.75rem + var(--space-2));
-}
-
 .page > * {
   pointer-events: auto;
 }
@@ -139,12 +134,6 @@
     --panel-left: var(--beside-toolbar);
     --panel-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
     padding-block: calc(var(--space-2) + env(safe-area-inset-top, 0px)) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* Little height: the panels open beside the broom, not above it. */
-  .page[data-filled] {
-    --corner-room: 0px;
-    --panel-left: calc(var(--beside-toolbar) + var(--control-size) + var(--space-2));
   }
 
   .page > .toolbar {

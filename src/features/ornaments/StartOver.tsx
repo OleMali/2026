@@ -5,11 +5,13 @@ import { Glass } from '@/components/Glass'
 import { IconButton } from '@/components/IconButton'
 import styles from './StartOver.module.css'
 import { useOrnaments } from './store'
+import { useDeleteAll } from './useDeleteAll'
 
 /** Deletes every photo and video, after asking. An empty tree has nothing to delete, so the broom hides. */
 export function StartOver() {
   const [asking, setAsking] = useState(false)
-  const hasPhotos = useOrnaments((state) => state.slots.length > 0)
+  const hasPhotos = useOrnaments((state) => state.slots.length > 0 && !state.vanishing)
+  const deleteAll = useDeleteAll()
   const close = () => setAsking(false)
 
   return (
@@ -29,7 +31,7 @@ export function StartOver() {
             size="large"
             onClick={() => {
               close()
-              useOrnaments.getState().removeAll()
+              deleteAll()
             }}
           >
             Proceed

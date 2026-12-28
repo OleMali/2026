@@ -35,6 +35,7 @@ export function Balls({ treeStyle }: { treeStyle: TreeStyle }) {
         key={media?.id ?? slot}
         slot={slot}
         media={media}
+        count={count}
         position={media?.place ? hangAt(media.place, ballRadius(count)) : position}
         size={ballRadius(count) / BALL_RADIUS}
         geometry={ballGeometry(treeStyle.outline)}

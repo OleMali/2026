@@ -15,7 +15,7 @@ export interface Media {
 /** One ball per item. The order decides where each one hangs, unless it has a place: the first ones face the viewer. */
 export type Slots = readonly Media[]
 
-export const MAX_BALLS = 50
+export const MAX_BALLS = 100
 
 /** Adds what fits and hands back the rest. */
 export function addMedia(slots: Slots, media: Media[]): { slots: Slots; leftover: Media[] } {

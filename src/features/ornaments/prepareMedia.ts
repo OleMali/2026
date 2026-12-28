@@ -1,6 +1,9 @@
+import { takeTurns } from '@/lib/takeTurns'
 import type { Media } from './slots'
 
 const MAX_EDGE = 1400 // Leaves about 1024 for the short side, which is what a ball shows when you zoom in.
+
+const oneOfFew = takeTurns(4)
 
 /** Decodes up front, so a file the browser can't show fails here and not on the tree. */
 export async function prepareMedia(file: File): Promise<Media> {
@@ -10,7 +13,7 @@ export async function prepareMedia(file: File): Promise<Media> {
     await assertPlayable(file)
     return { id, addedAt, kind: 'video', blob: file }
   }
-  return { id, addedAt, kind: 'image', blob: await shrinkImage(file) }
+  return { id, addedAt, kind: 'image', blob: await oneOfFew(() => shrinkImage(file)) }
 }
 
 async function shrinkImage(file: File): Promise<Blob> {

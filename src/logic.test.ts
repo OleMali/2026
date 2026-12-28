@@ -2,7 +2,7 @@ import { typingPose } from '@/features/tree/ballPose'
 import { hangAt, layerAt, placeUnder } from '@/features/tree/hang'
 import { covers, unzoom, viewFor, WHOLE, zoomAt } from '@/features/tree/zoomView'
 import { sharpRatio } from '@/features/tree/sharpness'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { cannotOpen } from '@/features/ornaments/cannotOpen'
 import { parseSpotifyLink } from '@/features/music/parseSpotifyLink'
 import {
@@ -28,6 +28,7 @@ import { CLOSER, titleTrack } from '@/features/tree/titleTrack'
 import { fitCamera, FOV, type StageRect } from '@/features/tree/fitCamera'
 import { pickBall } from '@/features/tree/pickBall'
 import { parseTokens } from '@/tokens/parseTokens'
+import { takeTurns } from '@/lib/takeTurns'
 
 const media = (id: string): Media => ({ id, kind: 'image', blob: new Blob() })
 
@@ -38,7 +39,7 @@ describe('slots', () => {
     const many = Array.from({ length: MAX_BALLS + 2 }, (_, i) => media(String(i)))
     const { slots, leftover } = addMedia([], many)
     expect(slots).toHaveLength(MAX_BALLS)
-    expect(ids(leftover)).toEqual(['50', '51'])
+    expect(ids(leftover)).toEqual([String(MAX_BALLS), String(MAX_BALLS + 1)])
   })
 
   it('swaps two photos and closes the gap after deleting one', () => {
@@ -80,6 +81,24 @@ describe('undo', () => {
     useOrnaments.setState({ slots: [media('c')] })
     undo()
     expect(ids()).toEqual(['a', 'b', 'c'])
+  })
+
+  it('deletes everything after the animation, and an undo in between stops it', () => {
+    vi.useFakeTimers()
+    const { vanishAll, undo } = useOrnaments.getState()
+    useOrnaments.setState({ slots: [media('a'), media('b')] })
+    vanishAll()
+    undo()
+    vi.runAllTimers()
+    expect(ids()).toEqual(['a', 'b'])
+    vanishAll()
+    expect(ids()).toEqual(['a', 'b'])
+    vi.runAllTimers()
+    expect(ids()).toEqual([])
+    expect(useOrnaments.getState().vanishing).toBe(false)
+    undo()
+    expect(ids()).toEqual(['a', 'b'])
+    vi.useRealTimers()
   })
 
   it('takes back a swap after one of the photos got a title', () => {
@@ -239,6 +258,23 @@ describe('pickBall', () => {
   it('ignores balls behind the tree', () => expect(pickBall(balls, 300, 100)).toBeNull())
 })
 
+describe('takeTurns', () => {
+  it('runs a few jobs at a time, and goes on after one fails', async () => {
+    const turn = takeTurns(2)
+    let [running, most] = [0, 0]
+    const job = (i: number) => async () => {
+      most = Math.max(most, ++running)
+      await Promise.resolve()
+      running--
+      if (i === 1) throw new Error('unreadable')
+      return i
+    }
+    const results = await Promise.allSettled([0, 1, 2, 3, 4].map((i) => turn(job(i))))
+    expect(most).toBe(2)
+    expect(results.map((result) => (result.status === 'fulfilled' ? result.value : null))).toEqual([0, null, 2, 3, 4])
+  })
+})
+
 describe('ballLayout', () => {
   const counts = Array.from({ length: MAX_BALLS }, (_, i) => i + 1)
 
@@ -275,7 +311,7 @@ describe('fitCamera', () => {
     expect(BOUNDS.width * pixelsPerWorld).toBeLessThanOrEqual(stage.width + 0.01)
   })
   it('puts the star at the top of the stage on phones, and still fits the tree', () => {
-    for (const [height, count] of [[600, 1], [600, 50], [400, 20]] as const) {
+    for (const [height, count] of [[600, 1], [600, MAX_BALLS], [400, 20]] as const) {
       const stage: StageRect = { top: 100, width: 367, height, fromTop: true }
       const { distance, y } = fitCamera(stage, 812, treeWidth(count))
       const pixelsPerWorld = 812 / (2 * distance * Math.tan((FOV * Math.PI) / 360))

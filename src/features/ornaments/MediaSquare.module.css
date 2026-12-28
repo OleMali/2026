@@ -1,7 +1,7 @@
 .square {
   position: absolute;
   z-index: 1;
-  bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + var(--corner-room, 0px) + env(safe-area-inset-bottom, 0px))); /* Level with the toolbar's buttons, or above the broom. */
+  bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px))); /* Level with the toolbar's buttons. */
   left: var(--panel-left, calc(var(--space-4) + env(safe-area-inset-left, 0px)));
   display: grid;
   place-items: center;
@@ -100,9 +100,9 @@
 }
 
 /* The toolbar fills the width of a phone, so the square sits above its left end. */
-@media (max-width: 36rem) {
+@media (max-width: 30rem) {
   .square {
-    bottom: calc(var(--space-4) * 2 + var(--space-2) * 2 + var(--control-size) + var(--corner-room, 0px) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--space-4) * 2 + var(--space-2) * 2 + var(--control-size) + env(safe-area-inset-bottom, 0px));
   }
 }
 

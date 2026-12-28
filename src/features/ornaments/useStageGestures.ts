@@ -251,7 +251,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
 
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as Element
-      const elsewhere = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.closest?.('[role=dialog]')
+      const elsewhere = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.closest?.('[role=dialog], [role=alertdialog]')
       // By code too: on a Ukrainian keyboard, for example, the A key types another letter.
       const pressed = (letter: string) =>
         (event.metaKey || event.ctrlKey) &&

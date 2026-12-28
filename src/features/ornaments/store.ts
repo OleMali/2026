@@ -2,6 +2,7 @@ import { get, set as save } from 'idb-keyval'
 import { create } from 'zustand'
 import { ballRadius } from '@/features/tree/ballLayout'
 import { layerAt, type Place } from '@/features/tree/hang'
+import { GONE_AT } from '@/features/tree/vanishTiming'
 import { cannotOpen } from './cannotOpen'
 import { releaseMediaUrl } from './mediaUrl'
 import { prepareMedia } from './prepareMedia'
@@ -9,6 +10,7 @@ import { addMedia, insertSlot, MAX_BALLS, removeSlot, replaceMedia, swapSlots, t
 
 // The app's first name. Changing it would empty everyone's tree.
 const STORAGE_KEY = 'my-2026:slots'
+const NOTHING: Slots = []
 
 interface OrnamentsState {
   slots: Slots
@@ -19,6 +21,8 @@ interface OrnamentsState {
   swapFrom: number | null
   /** Every ball is selected and highlighted, ready to be deleted at once. */
   allSelected: boolean
+  /** Every photo is turning into dust. They are already gone from storage. */
+  vanishing: boolean
   /** The ball whose photo is being dragged. */
   carrying: number | null
   /** The ball under a dragged photo. */
@@ -39,6 +43,8 @@ interface OrnamentsState {
   remove: (slot: number) => void
   selectAll: () => void
   removeAll: () => void
+  /** The same, but the tree shows it first. */
+  vanishAll: () => void
   swap: (a: number, b: number) => void
   setTitle: (id: string, title: string) => void
   /** Hangs a ball somewhere else on the tree. */
@@ -67,6 +73,8 @@ const undos: ((slots: Slots) => Slots | null)[] = []
 /** By id: giving a photo a title makes a new object. */
 const indexOf = (slots: Slots, { id }: Media) => slots.findIndex((media) => media.id === id)
 
+let vanishTimer: ReturnType<typeof setTimeout> | undefined
+
 const atRest = {
   hovered: null,
   open: null,
@@ -83,6 +91,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   open: null,
   swapFrom: null,
   allSelected: false,
+  vanishing: false,
   carrying: null,
   dropTarget: null,
   deleted: 0,
@@ -93,6 +102,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
 
   add: async (files) => {
     if (!files.length) return
+    if (get().vanishing) get().removeAll() // Or the new ones would disappear with the old.
     const room = MAX_BALLS - get().slots.length
     set({ busy: true, notice: '', uploaded: 0, allSelected: false })
     const prepare = async (file: File) => {
@@ -135,14 +145,22 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     undos.push((slots) => insertSlot(slots, slot, media))
   },
 
-  selectAll: () => get().slots.length > 0 && set({ ...atRest, allSelected: true }),
+  selectAll: () => get().slots.length > 0 && !get().vanishing && set({ ...atRest, allSelected: true }),
 
   removeAll: () => {
     const all = get().slots
     if (all.length === 0) return
     all.forEach(releaseMediaUrl)
-    set({ slots: [], ...atRest, deleted: get().deleted + 1 })
+    clearTimeout(vanishTimer)
+    set({ slots: [], ...atRest, vanishing: false, deleted: get().deleted + 1 })
     undos.push((slots) => (all.length + slots.length > MAX_BALLS ? null : [...all, ...slots]))
+  },
+
+  vanishAll: () => {
+    if (get().slots.length === 0 || get().vanishing) return
+    set({ ...atRest, vanishing: true })
+    // A timer, not the animation: it also runs in a tab nobody looks at.
+    vanishTimer = setTimeout(get().removeAll, GONE_AT * 1000)
   },
 
   swap: (a, b) => {
@@ -171,6 +189,10 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   },
 
   undo: () => {
+    if (get().vanishing) {
+      clearTimeout(vanishTimer)
+      return set({ vanishing: false })
+    }
     const last = undos.at(-1)
     if (!last) return
     const slots = last(get().slots)
@@ -213,7 +235,9 @@ export async function persistOrnaments() {
       useOrnaments.setState({ notice: "Storage is full. New photos won't be saved" }),
     )
   void persist(useOrnaments.getState().slots)
+  // Someone who deletes everything and closes the page right away finds an empty tree next time.
+  const kept = ({ slots, vanishing }: OrnamentsState) => (vanishing ? NOTHING : slots)
   useOrnaments.subscribe((state, previous) => {
-    if (state.slots !== previous.slots) void persist(state.slots)
+    if (kept(state) !== kept(previous)) void persist(kept(state))
   })
 }
