@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Icon } from '@/components/Icon'
 import { IconButton } from '@/components/IconButton'
-import { player, usePlayer } from './player'
+import { player } from './player'
 import type { Song } from './song'
 import styles from './SongPlayer.module.css'
 
@@ -16,9 +16,9 @@ export function SongPlayer({ song, onRemove }: SongPlayerProps) {
     const url = URL.createObjectURL(song.blob)
     const audio = new Audio(url)
     audio.loop = true
-    audio.onplay = () => usePlayer.setState({ playing: true })
-    audio.onpause = () => usePlayer.setState({ playing: false })
-    const play = () => void audio.play().catch(() => usePlayer.setState({ playing: false })) // The browser said no.
+    audio.onplay = () => player.report(true)
+    audio.onpause = () => player.report(false)
+    const play = () => void audio.play().catch(() => player.report(false)) // The browser said no.
     const disconnect = player.connect({
       play,
       resume: play,

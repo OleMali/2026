@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { player, usePlayer } from './player'
+import { player } from './player'
 import { loadSpotifyApi, type SpotifyController } from './spotifyApi'
 import styles from './SpotifyPlayer.module.css'
 
 /** Milliseconds at the very start of a song. By then, a song that plays has moved on. */
 const REFUSED = 5000
+/** Milliseconds before the end that count as the end. */
+const END = 100
 
 export interface SpotifyPlayerProps {
   uri: string
@@ -34,15 +36,24 @@ export function SpotifyPlayer({ uri }: SpotifyPlayerProps) {
           created.addListener('ready', () => {
             disconnect ??= player.connect(created)
           })
-          created.addListener('playback_update', ({ data: { isPaused, position } }) => {
+          let ended = false
+          created.addListener('playback_update', ({ data: { isPaused, isBuffering, position, duration } }) => {
             clearTimeout(blocked)
-            if (isPaused) return usePlayer.setState({ playing: false })
-            if (position > 0) return usePlayer.setState({ playing: true })
-            // Phones may refuse to play, and Spotify still says it isn't paused. Then its own play button has to work on the first press.
-            blocked = setTimeout(() => {
-              usePlayer.setState({ playing: false })
-              created.pause()
-            }, REFUSED)
+            // It says so a few times, and it doesn't always say that it paused.
+            const over = duration > 0 && position >= duration - END
+            if (over && !ended) player.repeat()
+            ended = over
+            if (over) return
+            if (isPaused) return player.report(false)
+            if (position > 0) return player.report(true)
+            if (isBuffering) return
+            // Phones may refuse to play, and Spotify still says it isn't paused.
+            const refused = () => {
+              player.report(false)
+              created.pause() // Now the next press on either play button starts it.
+            }
+            // Twice, so a phone that was busy for a while first hears that the song has moved on.
+            blocked = setTimeout(() => (blocked = setTimeout(refused, 500)), REFUSED)
           })
         })
       })

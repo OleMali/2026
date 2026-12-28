@@ -9,63 +9,78 @@ export interface Controller {
   restart: () => void
 }
 
+/** Milliseconds a player gets to start before a tap asks it again. Asking sooner would only start the loading over. */
+const PATIENCE = 3000
+
 let controller: Controller | null = null
-let started = false
-/** Someone asked for music before the player had loaded. */
-let queued = false
+/** Only the record in the toolbar changes it. Everything else that goes quiet starts again. */
+let wanted = true
+/** This player has made sound, so it can go on where it was. */
+let heard = false
+let askedAt = -Infinity
 
 /** What the player reports, not what was asked for: a browser may refuse to play. */
 export const usePlayer = create<{ playing: boolean }>(() => ({ playing: false }))
 
 function play() {
-  if (!controller) {
-    queued = true
-    return
-  }
-  if (started) controller.resume()
+  if (!controller) return // It starts when it connects.
+  askedAt = performance.now()
+  if (heard) controller.resume()
   else controller.play()
-  started = true
 }
 
 export const player = {
-  play,
+  /** For the players: whether there is sound. */
+  report(playing: boolean) {
+    if (playing) heard = true
+    if (usePlayer.getState().playing !== playing) usePlayer.setState({ playing })
+  },
   /** On the first press on the page. Until then, a browser may have refused to play. */
   playAllowed() {
-    if (!usePlayer.getState().playing) started = false
-    play()
+    if (wanted && !usePlayer.getState().playing) play()
+  },
+  /** Starts again if anything but the record stopped it, like a call or another app. */
+  keepPlaying() {
+    if (performance.now() - askedAt > PATIENCE) player.playAllowed()
   },
   stop() {
-    queued = false
+    wanted = false
     controller?.pause()
   },
   /** Plays from the beginning. */
   restart() {
-    if (controller && started) {
-      controller.restart()
-      controller.resume()
-    } else play()
+    wanted = true
+    if (heard) controller?.restart()
+    play()
+  },
+  /** The song is over. It starts again, unless the record was pressed. */
+  repeat() {
+    if (wanted) player.restart()
+    else player.report(false)
   },
   /** After another song was loaded into the same player. */
   playLoaded() {
-    started = false
+    wanted = true
+    heard = false
     play()
   },
   /** The next player to connect starts right away. */
   playNext() {
     controller?.pause()
     controller = null
-    queued = true
+    wanted = true
   },
   /** Connects a player once it is ready. Returns a function that disconnects it. */
   connect(next: Controller) {
     controller = next
-    started = false
-    if (queued) play()
-    queued = false
+    heard = false
+    if (wanted) play()
     return () => {
-      if (controller === next) controller = null
-      started = false
-      usePlayer.setState({ playing: false })
+      // The next one may have connected already.
+      if (controller && controller !== next) return
+      controller = null
+      heard = false
+      player.report(false)
     }
   },
 }

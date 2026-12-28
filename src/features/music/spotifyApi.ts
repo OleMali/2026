@@ -3,10 +3,18 @@ import type { Controller } from './player'
 // https://developer.spotify.com/documentation/embeds/references/iframe-api
 const SCRIPT = 'https://open.spotify.com/embed/iframe-api/v1'
 
+/** Times in milliseconds. Without a Spotify login, the song is a preview of about 30 seconds. */
+export interface Playback {
+  isPaused: boolean
+  isBuffering: boolean
+  position: number
+  duration: number
+}
+
 export interface SpotifyController extends Controller {
   loadUri: (uri: string) => void
   destroy: () => void
-  addListener: (event: 'ready' | 'playback_update', listener: (event: { data: { isPaused: boolean; position: number } }) => void) => void
+  addListener: (event: 'ready' | 'playback_update', listener: (event: { data: Playback }) => void) => void
 }
 
 export interface SpotifyApi {

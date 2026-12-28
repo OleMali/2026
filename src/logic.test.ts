@@ -4,6 +4,7 @@ import { covers, unzoom, viewFor, WHOLE, zoomAt } from '@/features/tree/zoomView
 import { sharpRatio } from '@/features/tree/sharpness'
 import { describe, expect, it, vi } from 'vitest'
 import { cannotOpen } from '@/features/ornaments/cannotOpen'
+import { player, usePlayer } from '@/features/music/player'
 import { parseSpotifyLink } from '@/features/music/parseSpotifyLink'
 import {
   addMedia,
@@ -285,6 +286,40 @@ describe('adding photos', () => {
     await adding
     expect(ids()).toEqual(['a', 'b', 'd'])
     expect(useOrnaments.getState()).toMatchObject({ busy: false, uploaded: 3, notice: "HEIC isn't supported" })
+  })
+})
+
+describe('player', () => {
+  it('plays until the record is pressed', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0)
+    const spotify = { play: vi.fn(), pause: vi.fn(), resume: vi.fn(), restart: vi.fn() }
+    const disconnect = player.connect(spotify)
+    expect(spotify.play).toHaveBeenCalledTimes(1)
+    player.report(true)
+
+    player.repeat() // The end of the song.
+    expect(spotify.restart).toHaveBeenCalledTimes(1)
+    expect(spotify.resume).toHaveBeenCalledTimes(1)
+
+    player.report(false) // A phone call.
+    now.mockReturnValue(10_000)
+    player.keepPlaying()
+    expect(spotify.resume).toHaveBeenCalledTimes(2)
+    player.report(true)
+
+    player.stop() // The record.
+    player.report(false)
+    now.mockReturnValue(20_000)
+    player.keepPlaying()
+    player.repeat()
+    expect(spotify.resume).toHaveBeenCalledTimes(2)
+
+    player.restart()
+    expect(spotify.resume).toHaveBeenCalledTimes(3)
+    player.report(true)
+    disconnect()
+    expect(usePlayer.getState().playing).toBe(false)
+    now.mockRestore()
   })
 })
 

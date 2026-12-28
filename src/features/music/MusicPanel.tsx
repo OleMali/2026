@@ -5,7 +5,7 @@ import { TextField } from '@/components/TextField'
 import { AddSong } from './AddSong'
 import styles from './MusicPanel.module.css'
 import { parseSpotifyLink } from './parseSpotifyLink'
-import { player, usePlayer } from './player'
+import { player } from './player'
 import { restoreSong, setSong, useSong } from './song'
 import { SongPlayer } from './SongPlayer'
 import { SpotifyPlayer } from './SpotifyPlayer'
@@ -29,19 +29,31 @@ export function MusicPanel({ uri, open, onClose, onChange }: MusicPanelProps) {
   useEffect(() => void restoreSong(), [])
 
   // Music plays from the start if the browser allows it. Most wait for the first tap or key press anywhere.
+  // After that it goes on until the record is pressed. If a call or another app stopped it, it comes back here.
   useEffect(() => {
-    player.play()
+    let touched = false
+    const onReturn = () => !document.hidden && player.keepPlaying()
+    const onInteract = ({ target }: Event) => {
+      const onRecord = target instanceof Element && target.closest(`[aria-controls="${MUSIC_PANEL_ID}"]`)
+      if (onRecord) touched = true // It decides for itself.
+      else if (touched) player.keepPlaying()
+      else {
+        touched = true
+        player.playAllowed()
+      }
+    }
     // Not pointerdown: on touch screens only the end of a tap counts as permission to play.
     const events = ['pointerup', 'keydown'] as const
-    const stopWaiting = () => events.forEach((name) => window.removeEventListener(name, onInteract))
-    const onInteract = ({ target }: Event) => {
-      stopWaiting()
-      // The record is about to stop what already plays.
-      const onRecord = target instanceof Element && target.closest(`[aria-controls="${MUSIC_PANEL_ID}"]`)
-      if (!(onRecord && usePlayer.getState().playing)) player.playAllowed()
-    }
     events.forEach((name) => window.addEventListener(name, onInteract))
-    return stopWaiting
+    document.addEventListener('visibilitychange', onReturn)
+    window.addEventListener('focus', onReturn)
+    window.addEventListener('change', onReturn) // Photos were picked. Phones may go quiet meanwhile.
+    return () => {
+      events.forEach((name) => window.removeEventListener(name, onInteract))
+      document.removeEventListener('visibilitychange', onReturn)
+      window.removeEventListener('focus', onReturn)
+      window.removeEventListener('change', onReturn)
+    }
   }, [])
 
   useEffect(() => {

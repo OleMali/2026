@@ -51,7 +51,7 @@ To start over, press the broom at the top right, then Proceed. The photos crumbl
 
 ### Put a song on
 
-- **Stop and restart.** The record in the toolbar spins while music plays. Press it to stop. Press it again to start the song over.
+- **Stop and restart.** The record in the toolbar spins while music plays. The song repeats until you press it. Press it again to start the song over.
 - **Choose your own.** Pressing the record also opens a panel at the bottom left. Paste any Spotify link there and press Add.
 - **Use your own file.** In the same panel, press Add own music file and pick an audio file of up to 10 minutes. It plays instead of Spotify, stays in your browser like your photos, and is heard in the video you download.
 
