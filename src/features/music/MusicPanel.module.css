@@ -43,8 +43,6 @@
 }
 
 .own {
-  display: grid;
-  gap: var(--space-1);
   margin-top: var(--space-2);
 }
 

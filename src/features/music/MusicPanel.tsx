@@ -2,10 +2,11 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
+import { AddSong } from './AddSong'
 import styles from './MusicPanel.module.css'
 import { parseSpotifyLink } from './parseSpotifyLink'
 import { player, usePlayer } from './player'
-import { openSong, restoreSong, setSong, useSong } from './song'
+import { restoreSong, setSong, useSong } from './song'
 import { SongPlayer } from './SongPlayer'
 import { SpotifyPlayer } from './SpotifyPlayer'
 
@@ -22,11 +23,8 @@ export interface MusicPanelProps {
 /** The player, the field for a Spotify link, and the button for your own file. It stays mounted while closed, so the music keeps playing. */
 export function MusicPanel({ uri, open, onClose, onChange }: MusicPanelProps) {
   const panel = useRef<HTMLElement>(null)
-  const files = useRef<HTMLInputElement>(null)
   const song = useSong((state) => state.song)
   const [error, setError] = useState('')
-  const [songError, setSongError] = useState('')
-  const [opening, setOpening] = useState(false)
 
   useEffect(() => void restoreSong(), [])
 
@@ -45,20 +43,6 @@ export function MusicPanel({ uri, open, onClose, onChange }: MusicPanelProps) {
     events.forEach((name) => window.addEventListener(name, onInteract))
     return stopWaiting
   }, [])
-
-  const addSong = async (file: File) => {
-    setSongError('')
-    setOpening(true)
-    try {
-      const next = await openSong(file)
-      player.playNext()
-      setSong(next)
-    } catch (reason) {
-      setSongError((reason as Error).message)
-    } finally {
-      setOpening(false)
-    }
-  }
 
   useEffect(() => {
     if (!open) return
@@ -119,23 +103,7 @@ export function MusicPanel({ uri, open, onClose, onChange }: MusicPanelProps) {
         <Button type="submit">Add</Button>
       </form>
       <div className={styles.own}>
-        <Button disabled={opening} onClick={() => files.current!.click()}>
-          Add your own song
-        </Button>
-        <p>Only your own song can be heard in the video.</p>
-        {songError && <p role="alert">{songError}</p>}
-        <input
-          ref={files}
-          type="file"
-          accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg"
-          aria-label="Your own song"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            event.target.value = '' // Lets the same file be picked again after removing it.
-            if (file) void addSong(file)
-          }}
-        />
+        <AddSong note="Only your own song can be heard in the video." />
       </div>
     </section>
   )

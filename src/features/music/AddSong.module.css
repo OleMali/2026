@@ -1,0 +1,10 @@
+.own {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.own button,
+.own [role='alert'] {
+  font-size: var(--text-sm);
+}
