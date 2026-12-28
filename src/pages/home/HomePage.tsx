@@ -13,6 +13,7 @@ import { MediaSquare } from '@/features/ornaments/MediaSquare'
 import { MemoryCount } from '@/features/ornaments/MemoryCount'
 import { Notice } from '@/features/ornaments/Notice'
 import { PhotoList } from '@/features/ornaments/PhotoList'
+import { StartOver } from '@/features/ornaments/StartOver'
 import { UndoButton } from '@/features/ornaments/UndoButton'
 import { useOrnaments } from '@/features/ornaments/store'
 import { useStageGestures } from '@/features/ornaments/useStageGestures'
@@ -31,6 +32,7 @@ export function HomePage() {
   const { treeStyle, track, setTreeStyle, setTrack } = usePreferences()
   const { titleLayout } = treeStyles.find(({ value }) => value === treeStyle)!
   const isOpen = useOrnaments((state) => state.open !== null)
+  const hasPhotos = useOrnaments((state) => state.slots.length > 0)
   const [musicOpen, setMusicOpen] = useState(false)
   const closeMusic = useCallback(() => setMusicOpen(false), [])
   const toggleMusic = () => {
@@ -57,7 +59,7 @@ export function HomePage() {
   }, [])
 
   return (
-    <main className={styles.page} data-open={isOpen || undefined}>
+    <main className={styles.page} data-open={isOpen || undefined} data-filled={hasPhotos || undefined}>
       <div ref={canvas} className={styles.canvas}>
         <TreeCanvas treeStyle={treeStyle} />
       </div>
@@ -88,6 +90,7 @@ export function HomePage() {
         <UndoButton />
       </Glass>
 
+      <StartOver />
       <Credit lines={content.credit.lines} href={content.credit.url} className={styles.credit} />
     </main>
   )

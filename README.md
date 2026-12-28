@@ -41,7 +41,7 @@ Open a ball and press the three dots next to its title for the rest:
 - **Swap two photos.** Press the arrows, then tap another ball. Or drag from the arrows straight to it.
 - **Delete it.** Press the bin. The ball goes too.
 
-To start over, press Ctrl+A or ⌘A to select every ball, then press Delete all.
+To start over, press the broom at the bottom left, then Proceed. Or press Ctrl+A or ⌘A to select every ball, then press Delete all.
 
 ### Change the tree
 

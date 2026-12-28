@@ -1,0 +1,31 @@
+/* Level with the toolbar's buttons. The square for photos and the music panel leave --corner-room for it. */
+.broom {
+  position: absolute;
+  z-index: 1;
+  left: var(--beside-toolbar, calc(var(--space-4) + env(safe-area-inset-left, 0px)));
+  bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px)));
+  color: var(--fg);
+  transition: opacity var(--duration-popover) var(--ease-out);
+}
+
+@starting-style {
+  .broom {
+    opacity: 0;
+  }
+}
+
+/* No room beside the toolbar, so it sits above its left end. */
+@media (max-width: 36rem) {
+  .broom {
+    bottom: var(
+      --panel-bottom,
+      calc(var(--space-4) * 2 + var(--space-2) * 2 + var(--control-size) + env(safe-area-inset-bottom, 0px))
+    );
+  }
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}

@@ -11,6 +11,8 @@
   --fg-muted: var(--color-gray-400);
   --action-bg: var(--color-gray-0);
   --action-fg: var(--color-gray-1000);
+  --danger-bg: var(--color-kilim-red); /* For what deletes. */
+  --danger-fg: var(--color-gray-0);
   --selected-bg: rgb(255 255 255 / 0.16);
 
   --thumbnail-edge: var(--color-gray-0);

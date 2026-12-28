@@ -1,9 +1,9 @@
-/* In the same corner as the square for photos, level with the toolbar's buttons. */
+/* In the same corner as the square for photos, level with the toolbar's buttons, or above the broom. */
 .panel {
   --control-size: 2.25rem;
   position: absolute;
   z-index: 3;
-  bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px)));
+  bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + var(--corner-room, 0px) + env(safe-area-inset-bottom, 0px)));
   left: var(--panel-left, calc(var(--space-4) + env(safe-area-inset-left, 0px)));
   width: min(17rem, calc(100vw - var(--space-8)));
   padding: var(--space-2);
@@ -52,6 +52,16 @@
 @media (max-width: 62rem) {
   .panel {
     bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) * 3 + 2.75rem + env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+/* The broom is above the toolbar there, and the panel above both. */
+@media (max-width: 36rem) {
+  .panel {
+    bottom: var(
+      --panel-bottom,
+      calc(var(--space-4) * 2 + var(--space-2) * 2 + 2.75rem + var(--corner-room, 0px) + env(safe-area-inset-bottom, 0px))
+    );
   }
 }
 

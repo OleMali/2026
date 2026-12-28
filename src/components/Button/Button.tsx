@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import styles from './Button.module.css'
 
 export interface ButtonProps extends ComponentProps<'button'> {
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'danger'
   size?: 'medium' | 'large'
 }
 

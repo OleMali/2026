@@ -35,6 +35,11 @@
   color: var(--action-fg);
 }
 
+.danger {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
 .secondary {
   background: var(--selected-bg);
 }

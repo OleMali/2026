@@ -1,3 +1,4 @@
+import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
@@ -11,12 +12,15 @@ export interface DialogProps {
   onClose: () => void
   /** Liquid glass in the colors of the toolbar, instead of the page's own surface. */
   glass?: boolean
+  /** A question that needs an answer: no cross, and a press outside doesn't close it. */
+  alert?: boolean
   children: ReactNode
 }
 
-export function Dialog({ title, open, onClose, glass = false, children }: DialogProps) {
+export function Dialog({ title, open, onClose, glass = false, alert = false, children }: DialogProps) {
+  const Root = alert ? AlertDialog.Root : BaseDialog.Root
   return (
-    <BaseDialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+    <Root open={open} onOpenChange={(next) => !next && onClose()}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={styles.backdrop} />
         <BaseDialog.Popup
@@ -25,11 +29,11 @@ export function Dialog({ title, open, onClose, glass = false, children }: Dialog
         >
           <header className={styles.header}>
             <BaseDialog.Title className={styles.title}>{title}</BaseDialog.Title>
-            <BaseDialog.Close render={<IconButton icon="x" label="Close" variant="ghost" />} />
+            {!alert && <BaseDialog.Close render={<IconButton icon="x" label="Close" variant="ghost" />} />}
           </header>
           {children}
         </BaseDialog.Popup>
       </BaseDialog.Portal>
-    </BaseDialog.Root>
+    </Root>
   )
 }
