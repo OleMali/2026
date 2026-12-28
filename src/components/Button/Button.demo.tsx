@@ -9,6 +9,7 @@ export default function Demo() {
       <Button variant="primary" size="large">
         Large
       </Button>
+      <Button variant="ghost">Ghost</Button>
       <Button disabled>Disabled</Button>
     </>
   )

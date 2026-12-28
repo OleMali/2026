@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Button } from '@/components/Button'
+import { Button, type ButtonProps } from '@/components/Button'
 import styles from './AddSong.module.css'
 import { player } from './player'
 import { openSong, setSong } from './song'
@@ -7,12 +7,14 @@ import { openSong, setSong } from './song'
 export interface AddSongProps {
   /** Why someone would want to. */
   note: string
+  /** Large in a window, like its other buttons. */
+  size?: ButtonProps['size']
   disabled?: boolean
   onAdded?: () => void
 }
 
 /** Opens your own audio file. It starts to play instead of what was on. */
-export function AddSong({ note, disabled = false, onAdded }: AddSongProps) {
+export function AddSong({ note, size, disabled = false, onAdded }: AddSongProps) {
   const files = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const [opening, setOpening] = useState(false)
@@ -35,7 +37,7 @@ export function AddSong({ note, disabled = false, onAdded }: AddSongProps) {
   return (
     <div className={styles.own}>
       <p>{note}</p>
-      <Button disabled={disabled || opening} onClick={() => files.current!.click()}>
+      <Button size={size} disabled={disabled || opening} onClick={() => files.current!.click()}>
         Add own music file
       </Button>
       {error && <p role="alert">{error}</p>}

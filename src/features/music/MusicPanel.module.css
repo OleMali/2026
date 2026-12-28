@@ -1,7 +1,6 @@
 /* In the same corner as the square for photos, level with the toolbar's buttons. */
 .panel {
-  --control-size: 2.25rem;
-  --fg: rgb(255 255 255); /* In every style. */
+  --fg: var(--on-surface);
   position: absolute;
   z-index: 3;
   bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px)));

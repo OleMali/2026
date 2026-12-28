@@ -1,3 +1,4 @@
+/* Every button with words has the same letters, shape, and behavior. Only the height and the color differ. */
 .button {
   display: inline-flex;
   align-items: center;
@@ -7,13 +8,15 @@
   padding-inline: var(--space-4);
   border: 0;
   border-radius: var(--radius-full);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
   white-space: nowrap;
   cursor: pointer;
   transition: transform var(--duration-press) var(--ease-out);
 }
 
-.button:active {
+.button:active:not(:disabled) {
   transform: scale(0.97);
 }
 
@@ -22,12 +25,10 @@
   cursor: default;
 }
 
-/* The main action of a window, in the size iOS gives it: 50 points high, letters of 17. */
+/* The answers of a window, as high as in iOS: 50 points. */
 .large {
   width: 100%;
   min-height: 3.125rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
 }
 
 .primary {
@@ -44,8 +45,19 @@
   background: var(--selected-bg);
 }
 
+/* For a button that is a piece of glass itself. */
+.ghost {
+  background: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) {
+    background-image: linear-gradient(var(--hover) 0 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .button:active {
+  .button:active:not(:disabled) {
     transform: none;
     opacity: 0.7;
   }

@@ -4,7 +4,6 @@
   font-size: var(--text-xs);
 }
 
-.own button,
 .own [role='alert'] {
   font-size: var(--text-sm);
 }

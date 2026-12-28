@@ -41,7 +41,13 @@
 }
 
 .option:not(:disabled):active .tile {
-  transform: scale(0.95);
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:not(:disabled):hover .tile {
+    background-image: linear-gradient(var(--hover) 0 0);
+  }
 }
 
 /* Always there, so a message never moves the buttons. */
@@ -54,6 +60,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .option:not(:disabled):active .tile {
+    opacity: 0.7;
     transform: none;
   }
 }

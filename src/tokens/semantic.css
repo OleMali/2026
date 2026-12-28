@@ -8,12 +8,15 @@
   --fg: var(--color-gray-0);
   --title-fg: var(--fg); /* The titles of the balls. They lie on the tree, not on the page. */
   --title-glow: var(--surface);
+  --on-surface: var(--color-gray-0); /* Words and buttons in windows and panels, white in every style. */
+  --action-on-surface: var(--color-foil-ink); /* Words on a white button there. */
   --fg-muted: var(--color-gray-400);
   --action-bg: var(--color-gray-0);
   --action-fg: var(--color-gray-1000);
   --danger-bg: var(--color-kilim-red); /* For what deletes. */
   --danger-fg: var(--color-gray-0);
   --selected-bg: rgb(255 255 255 / 0.16);
+  --hover: rgb(128 128 128 / 0.2); /* Lies over a button under the mouse. Gray shows on dark and on white. */
 
   --thumbnail-edge: var(--color-gray-0);
 

@@ -27,7 +27,11 @@
     opacity var(--duration-popover) var(--ease-out);
 }
 
+/* The surface follows the style. Words and buttons are white, as on glass, so they look the same in every window. */
 .solid {
+  --fg: var(--on-surface);
+  --action-bg: var(--on-surface);
+  --action-fg: var(--action-on-surface);
   background: var(--surface);
 }
 
