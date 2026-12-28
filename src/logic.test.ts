@@ -27,8 +27,11 @@ import { wrapRows } from '@/features/tree/drawTitle'
 import { CLOSER, titleTrack } from '@/features/tree/titleTrack'
 import { fitCamera, FOV, type StageRect } from '@/features/tree/fitCamera'
 import { pickBall } from '@/features/tree/pickBall'
+import { prepareMedia } from '@/features/ornaments/prepareMedia'
 import { parseTokens } from '@/tokens/parseTokens'
 import { takeTurns } from '@/lib/takeTurns'
+
+vi.mock('@/features/ornaments/prepareMedia', () => ({ prepareMedia: vi.fn() }))
 
 const media = (id: string): Media => ({ id, kind: 'image', blob: new Blob() })
 
@@ -256,6 +259,32 @@ describe('pickBall', () => {
     expect(pickBall([...balls, open], 100, 100)).toBe(3)
   })
   it('ignores balls behind the tree', () => expect(pickBall(balls, 300, 100)).toBeNull())
+})
+
+describe('adding photos', () => {
+  it('hangs the first one right away, keeps the order, and skips what cannot be opened', async () => {
+    const finish: Record<string, (ok: boolean) => void> = {}
+    vi.mocked(prepareMedia).mockImplementation(
+      ({ name }) =>
+        new Promise((resolve, reject) => {
+          finish[name] = (ok) => (ok ? resolve(media(name)) : reject(new Error('Unreadable')))
+        }),
+    )
+    const ids = () => useOrnaments.getState().slots.map(({ id }) => id)
+    useOrnaments.setState({ slots: [] })
+    const adding = useOrnaments.getState().add(['a', 'b', 'c.heic', 'd'].map((name) => new File([], name)))
+
+    finish['d']!(true)
+    finish['a']!(true)
+    await vi.waitFor(() => expect(ids()).toEqual(['a']))
+    expect(useOrnaments.getState().busy).toBe(true)
+
+    finish['c.heic']!(false)
+    finish['b']!(true)
+    await adding
+    expect(ids()).toEqual(['a', 'b', 'd'])
+    expect(useOrnaments.getState()).toMatchObject({ busy: false, uploaded: 3, notice: "HEIC isn't supported" })
+  })
 })
 
 describe('takeTurns', () => {

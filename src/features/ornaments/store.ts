@@ -11,6 +11,8 @@ import { addMedia, insertSlot, MAX_BALLS, removeSlot, replaceMedia, swapSlots, t
 // The app's first name. Changing it would empty everyone's tree.
 const STORAGE_KEY = 'my-2026:slots'
 const NOTHING: Slots = []
+/** Milliseconds between two groups of new photos. The tree rearranges for each group, so not for every photo. */
+const GROUP_EVERY = 1000
 
 interface OrnamentsState {
   slots: Slots
@@ -105,20 +107,38 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     if (get().vanishing) get().removeAll() // Or the new ones would disappear with the old.
     const room = MAX_BALLS - get().slots.length
     set({ busy: true, notice: '', uploaded: 0, allSelected: false })
-    const prepare = async (file: File) => {
-      const media = await prepareMedia(file)
-      set({ uploaded: Math.min(get().uploaded + 1, room) })
+    const jobs = files.map(async (file) => {
+      const media = await prepareMedia(file).catch(() => null)
+      if (media) set({ uploaded: Math.min(get().uploaded + 1, room) })
       return media
-    }
-    const results = await Promise.allSettled(files.map(prepare))
-    const media = results.flatMap((result): Media[] => (result.status === 'fulfilled' ? [result.value] : []))
-    const unreadable = files.filter((_, i) => results[i]!.status === 'rejected').map((file) => file.name)
+    })
 
-    const { slots, leftover } = addMedia(get().slots, media)
+    // They go on the tree while the rest are still being prepared, in the order they were picked.
+    const unreadable: string[] = []
+    let ready: Media[] = []
+    let notAdded = 0
+    let hungAt = -Infinity
+    const hangReady = () => {
+      if (!ready.length) return
+      if (get().vanishing) get().removeAll()
+      const { slots, leftover } = addMedia(get().slots, ready)
+      set({ slots })
+      notAdded += leftover.length
+      ready = []
+      hungAt = performance.now()
+    }
+    for (const [i, job] of jobs.entries()) {
+      const media = await job
+      if (media) ready.push(media)
+      else unreadable.push(files[i]!.name)
+      if (performance.now() - hungAt >= GROUP_EVERY) hangReady()
+    }
+    hangReady()
+
     const notices: string[] = []
     if (unreadable.length) notices.push(cannotOpen(unreadable))
-    if (leftover.length) notices.push(`The tree is full, ${leftover.length} not added`)
-    set({ slots, busy: false, notice: notices.join('. ') })
+    if (notAdded) notices.push(`The tree is full, ${notAdded} not added`)
+    set({ busy: false, notice: notices.join('. ') })
   },
 
   replace: async (slot, file) => {
@@ -234,10 +254,15 @@ export async function persistOrnaments() {
     save(STORAGE_KEY, slots).catch(() =>
       useOrnaments.setState({ notice: "Storage is full. New photos won't be saved" }),
     )
-  void persist(useOrnaments.getState().slots)
+  let stored: Slots | undefined
   // Someone who deletes everything and closes the page right away finds an empty tree next time.
   const kept = ({ slots, vanishing }: OrnamentsState) => (vanishing ? NOTHING : slots)
-  useOrnaments.subscribe((state, previous) => {
-    if (kept(state) !== kept(previous)) void persist(kept(state))
-  })
+  const keepUp = (state: OrnamentsState) => {
+    // Each save writes the whole tree, so new photos are saved once, after the last one.
+    if (state.busy || kept(state) === stored) return
+    stored = kept(state)
+    void persist(stored)
+  }
+  keepUp(useOrnaments.getState())
+  useOrnaments.subscribe(keepUp)
 }

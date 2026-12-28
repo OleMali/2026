@@ -17,18 +17,49 @@ export async function prepareMedia(file: File): Promise<Media> {
 }
 
 async function shrinkImage(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height))
+  const image = await openImage(file)
+  const scale = Math.min(1, MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight))
   const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
   const context = canvas.getContext('2d')!
   context.imageSmoothingQuality = 'high'
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-  bitmap.close()
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Encoding failed'))), 'image/webp', 0.9),
-  )
+  context.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+  const encode = (type: string) =>
+    new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Encoding failed'))), type, 0.9),
+    )
+  if (makesWebp()) return encode('image/webp')
+  // JPEG can't be see-through. Without this, those parts turn black.
+  context.globalCompositeOperation = 'destination-over'
+  context.fillStyle = 'white'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  return encode('image/jpeg')
+}
+
+/** Safari can't. It makes a PNG instead, which is slow and eight times bigger than a JPEG. */
+let webp: boolean | undefined
+function makesWebp() {
+  if (webp === undefined) {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1
+    webp = canvas.toDataURL('image/webp').startsWith('data:image/webp')
+  }
+  return webp
+}
+
+/** An image element, because iPhones open a big photo faster this way than with createImageBitmap. */
+async function openImage(file: File): Promise<HTMLImageElement> {
+  const url = URL.createObjectURL(file)
+  const image = new Image()
+  image.src = url
+  try {
+    await image.decode()
+    return image
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }
 
 function assertPlayable(file: File): Promise<void> {
