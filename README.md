@@ -57,7 +57,7 @@ To start over, press the broom at the top right, then Proceed. The photos crumbl
 
 ### Keep it and share it
 
-- **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too, and the first seconds of your own song if you added one.
+- **Download it.** You get a 20-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too, and the first seconds of your own song if you added one.
 - **Share it.** WhatsApp, Instagram, X, and Bluesky get the video itself, signed “Created in 2026 in your memories” with a link to the site. On a phone, the share sheet opens and you pick the app there. On a computer, the video is saved and the app opens, so you add the video to your post. The signature is copied too, for apps that leave it out. Copy link copies the address of the site. Embed copies the code that shows the site on another page.
 
 ## Structure

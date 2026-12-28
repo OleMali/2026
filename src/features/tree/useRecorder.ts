@@ -5,7 +5,7 @@ import { clipLayout } from './clipLayout'
 import { stage } from './stage'
 
 /** Seconds. */
-export const CLIP_LENGTH = 6
+export const CLIP_LENGTH = 20
 const FPS = 30
 const LONG_EDGE = 1920
 
