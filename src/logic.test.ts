@@ -29,6 +29,7 @@ import { fitCamera, FOV, type StageRect } from '@/features/tree/fitCamera'
 import { pickBall } from '@/features/tree/pickBall'
 import { prepareMedia } from '@/features/ornaments/prepareMedia'
 import { parseTokens } from '@/tokens/parseTokens'
+import { saveVideo } from '@/lib/saveVideo'
 import { takeTurns } from '@/lib/takeTurns'
 
 vi.mock('@/features/ornaments/prepareMedia', () => ({ prepareMedia: vi.fn() }))
@@ -301,6 +302,25 @@ describe('takeTurns', () => {
     const results = await Promise.allSettled([0, 1, 2, 3, 4].map((i) => turn(job(i))))
     expect(most).toBe(2)
     expect(results.map((result) => (result.status === 'fulfilled' ? result.value : null))).toEqual([0, null, 2, 3, 4])
+  })
+})
+
+describe('saveVideo', () => {
+  it.each([
+    ['Chrome on an iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) CriOS/140.0', 5, true],
+    ['an iPad', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5, true],
+    ['a Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0, false],
+    ['Android', 'Mozilla/5.0 (Linux; Android 16)', 5, false],
+  ])('on %s', async (_, userAgent, maxTouchPoints, opensSheet) => {
+    const share = vi.fn(async (_data: ShareData) => {})
+    const link = { click: vi.fn() }
+    vi.stubGlobal('navigator', { userAgent, maxTouchPoints, share, canShare: () => true })
+    vi.stubGlobal('document', { createElement: () => link })
+    const file = new File([], '2026.mp4')
+    await saveVideo(file)
+    expect(share.mock.calls).toEqual(opensSheet ? [[{ files: [file] }]] : [])
+    expect(link.click).toHaveBeenCalledTimes(opensSheet ? 0 : 1)
+    vi.unstubAllGlobals()
   })
 })
 

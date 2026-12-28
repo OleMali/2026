@@ -7,7 +7,7 @@ import { useSong } from '@/features/music/song'
 import { useOrnaments } from '@/features/ornaments/store'
 import { stage } from '@/features/tree/stage'
 import { CLIP_LENGTH } from '@/features/tree/useRecorder'
-import { downloadBlob } from '@/lib/downloadBlob'
+import { saveVideo } from '@/lib/saveVideo'
 import styles from './ExportButtons.module.css'
 import { ShareOptions } from './ShareOptions'
 
@@ -99,7 +99,7 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
         {sharing ? (
           <ShareOptions title={title} site={site} filming={clip?.status === 'filming'} file={file} />
         ) : (
-          <Button variant="primary" size="large" disabled={!file} onClick={() => file && downloadBlob(file, file.name)}>
+          <Button variant="primary" size="large" disabled={!file} onClick={() => file && void saveVideo(file)}>
             Save MP4
           </Button>
         )}
