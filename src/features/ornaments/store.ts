@@ -2,6 +2,7 @@ import { get, set as save } from 'idb-keyval'
 import { create } from 'zustand'
 import { ballRadius } from '@/features/tree/ballLayout'
 import { layerAt, type Place } from '@/features/tree/hang'
+import { cannotOpen } from './cannotOpen'
 import { releaseMediaUrl } from './mediaUrl'
 import { prepareMedia } from './prepareMedia'
 import { addMedia, insertSlot, MAX_BALLS, removeSlot, replaceMedia, swapSlots, type Media, type Slots } from './slots'
@@ -24,7 +25,7 @@ interface OrnamentsState {
   dropTarget: number | null
   /** Deletes in a row that the Undo button can still take back. */
   deleted: number
-  /** The last thing that went wrong, in words. */
+  /** The last thing that went wrong, in a few words. '' once its message is gone. */
   notice: string
   busy: boolean
   /** Photos and videos added so far in this upload. 0 once its message is gone. */
@@ -47,6 +48,7 @@ interface OrnamentsState {
   /** Hides the Undo button. Ctrl+Z still works. */
   forgetDeleted: () => void
   forgetUploaded: () => void
+  forgetNotice: () => void
   /** Lets go of everything that is open or selected. */
   rest: () => void
   setHovered: (slot: number | null) => void
@@ -104,9 +106,9 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
 
     const { slots, leftover } = addMedia(get().slots, media)
     const notices: string[] = []
-    if (unreadable.length) notices.push(`This browser can't open ${unreadable.join(', ')}.`)
-    if (leftover.length) notices.push(`The tree holds ${MAX_BALLS}. ${leftover.length} not added.`)
-    set({ slots, busy: false, notice: notices.join(' ') })
+    if (unreadable.length) notices.push(cannotOpen(unreadable))
+    if (leftover.length) notices.push(`The tree is full, ${leftover.length} not added`)
+    set({ slots, busy: false, notice: notices.join('. ') })
   },
 
   replace: async (slot, file) => {
@@ -119,7 +121,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
       releaseMediaUrl(old)
       undos.push((slots) => replaceMedia(slots, next.id, old))
     } catch {
-      set({ notice: `This browser can't open ${file.name}.` })
+      set({ notice: cannotOpen([file.name]) })
     } finally {
       set({ busy: false })
     }
@@ -172,9 +174,9 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     const last = undos.at(-1)
     if (!last) return
     const slots = last(get().slots)
-    if (!slots) return set({ notice: `The tree holds ${MAX_BALLS}. Delete some to bring the others back.` })
+    if (!slots) return set({ notice: 'The tree is full. Delete some photos first' })
     if (slots === get().slots && slots.length === MAX_BALLS) {
-      return set({ notice: `The tree holds ${MAX_BALLS}. Delete one to bring the other back.` })
+      return set({ notice: 'The tree is full. Delete a photo first' })
     }
     undos.pop()
     set({ slots, ...atRest, deleted: Math.max(0, get().deleted - 1) })
@@ -182,6 +184,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
 
   forgetDeleted: () => set({ deleted: 0 }),
   forgetUploaded: () => set({ uploaded: 0 }),
+  forgetNotice: () => set({ notice: '' }),
 
   rest: () => set(atRest),
   setHovered: (hovered) => get().hovered !== hovered && set({ hovered }),
@@ -207,7 +210,7 @@ export async function persistOrnaments() {
 
   const persist = (slots: Slots) =>
     save(STORAGE_KEY, slots).catch(() =>
-      useOrnaments.setState({ notice: 'Out of storage. New photos will be gone after a reload.' }),
+      useOrnaments.setState({ notice: "Storage is full. New photos won't be saved" }),
     )
   void persist(useOrnaments.getState().slots)
   useOrnaments.subscribe((state, previous) => {

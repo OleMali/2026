@@ -49,8 +49,7 @@
 }
 
 .title,
-.subtitle,
-.credit {
+.subtitle {
   transition: opacity var(--duration-popover) var(--ease-out);
 }
 
@@ -68,12 +67,6 @@
   gap: var(--space-2);
   justify-items: inherit;
   width: 100%;
-}
-
-.notice {
-  max-width: 40ch;
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
 }
 
 .stage {

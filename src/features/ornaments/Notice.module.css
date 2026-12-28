@@ -1,0 +1,38 @@
+/* Drops in from the top, like a message on a phone. */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  border-radius: 1.25rem; /* Round ends on one line, and still fine on two. */
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-align: start;
+  transition:
+    opacity var(--duration-sheet) var(--ease-out),
+    transform var(--duration-sheet) var(--ease-out);
+}
+
+@starting-style {
+  .chip {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.95);
+  }
+}
+
+.chip svg {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .chip {
+      transform: none;
+    }
+  }
+}

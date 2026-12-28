@@ -3,6 +3,7 @@ import { hangAt, layerAt, placeUnder } from '@/features/tree/hang'
 import { covers, unzoom, viewFor, WHOLE, zoomAt } from '@/features/tree/zoomView'
 import { sharpRatio } from '@/features/tree/sharpness'
 import { describe, expect, it } from 'vitest'
+import { cannotOpen } from '@/features/ornaments/cannotOpen'
 import { parseSpotifyLink } from '@/features/music/parseSpotifyLink'
 import {
   addMedia,
@@ -406,5 +407,18 @@ describe('hang', () => {
     undo()
     undo()
     expect(places()).toEqual([['a', undefined], ['b', undefined]])
+  })
+})
+
+describe('cannotOpen', () => {
+  it('names a format the browser lacks', () => {
+    expect(cannotOpen(['IMG_1.HEIC'])).toBe("HEIC isn't supported")
+    expect(cannotOpen(['a.heic', 'b.HEIC'])).toBe("2 HEIC files aren't supported")
+  })
+
+  it('does not blame the format of a broken or unknown file', () => {
+    expect(cannotOpen(['broken.jpg'])).toBe("This file can't be opened")
+    expect(cannotOpen(['no-ending'])).toBe("This file can't be opened")
+    expect(cannotOpen(['a.heic', 'b.tiff'])).toBe("2 files can't be opened")
   })
 })

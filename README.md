@@ -60,17 +60,6 @@ To start over, press Ctrl+A or ⌘A to select every ball, then press Delete all.
 - **Download it.** You get a six-second MP4 of one full turn, with "My 2026" above the tree. You see it before you save it. The titles of the balls are in it too, and the first seconds of your own song if you added one.
 - **Share it.** WhatsApp, Instagram, X, and Bluesky get the video itself, signed “Created in 2026 in your memories” with a link to the site. On a phone, the share sheet opens and you pick the app there. On a computer, the video is saved and the app opens, so you add the video to your post. The signature is copied too, for apps that leave it out. Copy link copies the address of the site. Embed copies the code that shows the site on another page.
 
-### Change your mind
-
-- **Undo.** Ctrl+Z or ⌘Z takes back a delete, even of everything, a swap, a move, or a changed photo, until you close the page. On screens narrower than 800 px, an undo icon also shows above the toolbar for a few seconds after a delete.
-
-## Goals
-
-1. **Personal in under a minute.** Open, add photos, done.
-2. **Private by default.** Photos stay on the device.
-3. **Works on the phone in your hand.** Not a desktop page that shrinks.
-4. **Easy to make your own.** Change the tokens and it's a different product.
-
 ## Structure
 
 ```

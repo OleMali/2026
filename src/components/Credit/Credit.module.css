@@ -6,12 +6,13 @@
   line-height: 1.1;
   text-decoration: none;
   white-space: pre;
+  transition:
+    color var(--duration-popover) var(--ease-out),
+    opacity var(--duration-popover) var(--ease-out); /* Pages can fade it. */
 }
 
 @media (hover: hover) {
   .credit:hover {
-    color: var(--fg);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    color: color-mix(in srgb, var(--fg-muted), var(--fg));
   }
 }

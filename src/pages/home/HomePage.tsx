@@ -11,6 +11,7 @@ import { BallTitle } from '@/features/ornaments/BallTitle'
 import { DeleteAll } from '@/features/ornaments/DeleteAll'
 import { MediaSquare } from '@/features/ornaments/MediaSquare'
 import { MemoryCount } from '@/features/ornaments/MemoryCount'
+import { Notice } from '@/features/ornaments/Notice'
 import { PhotoList } from '@/features/ornaments/PhotoList'
 import { UndoButton } from '@/features/ornaments/UndoButton'
 import { useOrnaments } from '@/features/ornaments/store'
@@ -29,7 +30,6 @@ export function HomePage() {
   const frame = useRef<HTMLDivElement>(null)
   const { treeStyle, track, setTreeStyle, setTrack } = usePreferences()
   const { titleLayout } = treeStyles.find(({ value }) => value === treeStyle)!
-  const notice = useOrnaments((state) => state.notice)
   const isOpen = useOrnaments((state) => state.open !== null)
   const [musicOpen, setMusicOpen] = useState(false)
   const closeMusic = useCallback(() => setMusicOpen(false), [])
@@ -68,7 +68,7 @@ export function HomePage() {
         <div role="status" className={styles.status}>
           <MemoryCount />
           <DeleteAll />
-          {notice && <p className={styles.notice}>{notice}</p>}
+          <Notice />
         </div>
       </header>
 
