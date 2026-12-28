@@ -6,7 +6,7 @@ import { Icon } from '@/components/Icon'
 import styles from './MediaSquare.module.css'
 import { mediaUrl } from './mediaUrl'
 import { FILES_ID, openFiles } from './openFiles'
-import { latestMedia } from './slots'
+import { latestMedia, type Media } from './slots'
 import { useOrnaments } from './store'
 
 const LABEL = 'Add photos or videos'
@@ -25,7 +25,9 @@ export function MediaSquare() {
   const [dragging, setDragging] = useState(false)
   const picking = useOrnaments((state) => state.picking)
   const busy = useOrnaments((state) => state.busy)
-  const latest = useOrnaments((state) => latestMedia(state.slots))
+  /** The square shows itself then, so you see every photo that comes in. It leaves together with their number. */
+  const arriving = useOrnaments((state) => state.busy || state.uploaded > 0)
+  const latest = useOrnaments((state) => state.arriving ?? latestMedia(state.slots))
 
   const add = (files: FileList | null | undefined) => {
     setChoosing(false)
@@ -70,13 +72,14 @@ export function MediaSquare() {
           event.target.value = '' // Lets the same file be picked again after deleting it.
         }}
       />
-      {picking && (
+      {(picking || arriving) && (
         <button
           type="button"
           data-theme="foil" // The same glass as the toolbar.
-          autoFocus // Keyboard users get here straight from the toolbar button.
+          autoFocus={!busy} // Keyboard users get here straight from the toolbar button.
           aria-label={LABEL}
           aria-busy={busy}
+          data-arriving={arriving || undefined}
           disabled={busy}
           className={styles.square}
           onClick={() => (hasMouse() ? setChoosing(true) : openFiles())}
@@ -85,11 +88,7 @@ export function MediaSquare() {
           <Icon name="plus" />
           <span className={styles.label}>{LABEL}</span>
           <span className={styles.latest}>
-            {latest?.kind === 'image' && <img key={latest.id} src={mediaUrl(latest)} alt="" />}
-            {/* The time makes phones paint a frame of a video that isn't playing. */}
-            {latest?.kind === 'video' && (
-              <video key={latest.id} src={`${mediaUrl(latest)}#t=0.1`} muted playsInline preload="metadata" />
-            )}
+            <Latest media={latest} />
           </span>
         </button>
       )}
@@ -103,5 +102,20 @@ export function MediaSquare() {
         </Button>
       </Dialog>
     </>
+  )
+}
+
+/** The one before stays underneath until the new one has loaded, so nothing flashes. */
+function Latest({ media }: { media: Media | null }) {
+  const [loaded, setLoaded] = useState(media)
+  if (!media) return null
+  const both = loaded && loaded.id !== media.id ? [loaded, media] : [media]
+  return both.map((item) =>
+    item.kind === 'image' ? (
+      <img key={item.id} src={mediaUrl(item)} alt="" onLoad={() => setLoaded(item)} />
+    ) : (
+      // The time makes phones paint a frame of a video that isn't playing.
+      <video key={item.id} src={`${mediaUrl(item)}#t=0.1`} muted playsInline preload="metadata" onLoadedData={() => setLoaded(item)} />
+    ),
   )
 }

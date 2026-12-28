@@ -38,6 +38,8 @@ interface OrnamentsState {
   expected: number
   /** Photos and videos added so far in this upload. 0 once its message is gone. */
   uploaded: number
+  /** The one that was just prepared, on its way to the tree. */
+  arriving: Media | null
   /** The square that opens your photos is showing. */
   picking: boolean
 
@@ -103,6 +105,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   busy: false,
   expected: 0,
   uploaded: 0,
+  arriving: null,
   picking: false,
 
   add: async (files) => {
@@ -113,7 +116,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     set({ busy: true, expected, notice: '', uploaded: 0, allSelected: false })
     const jobs = files.map(async (file) => {
       const media = await prepareMedia(file).catch(() => null)
-      if (media) set({ uploaded: Math.min(get().uploaded + 1, room) })
+      if (media) set({ uploaded: Math.min(get().uploaded + 1, room), arriving: media })
       return media
     })
 
@@ -127,6 +130,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
       if (get().vanishing) get().removeAll()
       const { slots, leftover } = addMedia(get().slots, ready)
       set({ slots })
+      leftover.forEach(releaseMediaUrl)
       notAdded += leftover.length
       ready = []
       hungAt = performance.now()
@@ -142,7 +146,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     const notices: string[] = []
     if (unreadable.length) notices.push(cannotOpen(unreadable))
     if (notAdded) notices.push(`The tree is full, ${notAdded} not added`)
-    set({ busy: false, expected: 0, notice: notices.join('. ') || get().notice })
+    set({ busy: false, expected: 0, arriving: null, notice: notices.join('. ') || get().notice })
   },
 
   replace: async (slot, file) => {

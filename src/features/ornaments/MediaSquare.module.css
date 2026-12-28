@@ -5,8 +5,8 @@
   left: var(--panel-left, calc(var(--space-4) + env(safe-area-inset-left, 0px)));
   display: grid;
   place-items: center;
-  width: var(--control-size);
-  height: var(--control-size);
+  width: 5.5rem;
+  height: 5.5rem;
   padding: 0;
   overflow: hidden;
   border: 2px solid var(--thumbnail-edge);
@@ -40,6 +40,8 @@
 
 .latest img,
 .latest video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -63,7 +65,7 @@
     display: block;
   }
 
-  .latest {
+  .square:not([data-arriving]) .latest {
     display: none;
   }
 }
@@ -89,7 +91,7 @@
 }
 
 .square:disabled {
-  opacity: 0.5;
+  cursor: default;
 }
 
 @starting-style {
@@ -99,10 +101,10 @@
   }
 }
 
-/* The toolbar fills the width of a phone, so the square sits above its left end. */
+/* The toolbar fills the width of a phone, so the square sits above its left end, and above the number of memories. */
 @media (max-width: 30rem) {
   .square {
-    bottom: calc(var(--space-4) * 2 + var(--space-2) * 2 + var(--control-size) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--space-4) * 2 + var(--space-2) * 2 + var(--space-6) + var(--control-size) + env(safe-area-inset-bottom, 0px));
   }
 }
 
