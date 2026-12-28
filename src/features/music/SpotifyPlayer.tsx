@@ -3,6 +3,9 @@ import { player, usePlayer } from './player'
 import { loadSpotifyApi, type SpotifyController } from './spotifyApi'
 import styles from './SpotifyPlayer.module.css'
 
+/** Milliseconds at the very start of a song. By then, a song that plays has moved on. */
+const REFUSED = 5000
+
 export interface SpotifyPlayerProps {
   uri: string
 }
@@ -16,6 +19,7 @@ export function SpotifyPlayer({ uri }: SpotifyPlayerProps) {
   useEffect(() => {
     let cancelled = false
     let disconnect: (() => void) | undefined
+    let blocked: ReturnType<typeof setTimeout> | undefined
     // Spotify replaces the element it gets, so give it one React doesn't own.
     const container = host.current!
     const mount = document.createElement('div')
@@ -30,13 +34,23 @@ export function SpotifyPlayer({ uri }: SpotifyPlayerProps) {
           created.addListener('ready', () => {
             disconnect ??= player.connect(created)
           })
-          created.addListener('playback_update', ({ data }) => usePlayer.setState({ playing: !data.isPaused }))
+          created.addListener('playback_update', ({ data: { isPaused, position } }) => {
+            clearTimeout(blocked)
+            if (isPaused) return usePlayer.setState({ playing: false })
+            if (position > 0) return usePlayer.setState({ playing: true })
+            // Phones may refuse to play, and Spotify still says it isn't paused. Then its own play button has to work on the first press.
+            blocked = setTimeout(() => {
+              usePlayer.setState({ playing: false })
+              created.pause()
+            }, REFUSED)
+          })
         })
       })
       .catch(() => !cancelled && setFailed(true))
 
     return () => {
       cancelled = true
+      clearTimeout(blocked)
       disconnect?.()
       controller.current?.destroy()
       controller.current = null
