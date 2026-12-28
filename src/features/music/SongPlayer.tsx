@@ -38,7 +38,9 @@ export function SongPlayer({ song, onRemove }: SongPlayerProps) {
 
   return (
     <div className={styles.song}>
-      <Icon name="music-notes" />
+      <span className={styles.thumbnail}>
+        <Icon name="music-notes" />
+      </span>
       <span className={styles.name}>{song.name}</span>
       <IconButton icon="x" label="Remove your song" variant="ghost" onClick={onRemove} />
     </div>

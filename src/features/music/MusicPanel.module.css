@@ -1,15 +1,17 @@
 /* In the same corner as the square for photos, level with the toolbar's buttons. */
 .panel {
   --control-size: 2.25rem;
+  --fg: rgb(255 255 255); /* In every style. */
   position: absolute;
   z-index: 3;
   bottom: var(--panel-bottom, calc(var(--space-4) + var(--space-2) + env(safe-area-inset-bottom, 0px)));
   left: var(--panel-left, calc(var(--space-4) + env(safe-area-inset-left, 0px)));
   width: min(17rem, calc(100vw - var(--space-8)));
-  padding: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+  color: var(--fg);
   font-size: var(--text-sm);
   transform-origin: bottom left;
   transition:
@@ -29,7 +31,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 /* Next to the input: below the label, and not moved by an error. */
@@ -43,7 +45,7 @@
 }
 
 .own {
-  margin-top: var(--space-2);
+  margin-top: var(--space-6);
 }
 
 /* No room beside the toolbar, so it sits above it. 2.75rem is the toolbar's own control size. */

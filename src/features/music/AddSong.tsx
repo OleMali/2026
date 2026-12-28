@@ -34,10 +34,10 @@ export function AddSong({ note, disabled = false, onAdded }: AddSongProps) {
 
   return (
     <div className={styles.own}>
-      <Button disabled={disabled || opening} onClick={() => files.current!.click()}>
-        Add your own song
-      </Button>
       <p>{note}</p>
+      <Button disabled={disabled || opening} onClick={() => files.current!.click()}>
+        Add own music file
+      </Button>
       {error && <p role="alert">{error}</p>}
       <input
         ref={files}

@@ -103,7 +103,7 @@ export function MusicPanel({ uri, open, onClose, onChange }: MusicPanelProps) {
         <Button type="submit">Add</Button>
       </form>
       <div className={styles.own}>
-        <AddSong note="Only your own song can be heard in the video." />
+        <AddSong note="The downloaded video can only have the song you own" />
       </div>
     </section>
   )
