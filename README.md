@@ -1,4 +1,3 @@
-<img src="./public/thumbnail.png" width="640" alt="Four pixelated Christmas trees side by side: foil, kilim, pixel, and geometric" />
 
 # 2026
 
