@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useOrnaments } from '@/features/ornaments/store'
+import { ballCount, useOrnaments } from '@/features/ornaments/store'
 import { ballRadius, treeWidth } from './ballLayout'
 import { fitCamera } from './fitCamera'
 import { placeUnder } from './hang'
@@ -16,7 +16,7 @@ export function useCarriedBall() {
   useFrame(({ size: { width, height } }, delta) => {
     const { carried } = stage
     if (!carried) return
-    const count = useOrnaments.getState().slots.length
+    const count = ballCount(useOrnaments.getState())
     const size = ballRadius(count)
     const camera = fitCamera(stage.rect, height, treeWidth(count))
     const { place, beyond } = placeUnder(unzoom(carried, stage.pinch), { width, height, camera, rotation: stage.rotation }, size, size * CARRY_LIFT)

@@ -224,7 +224,7 @@ export function useStageGestures(ref: RefObject<HTMLElement | null>) {
       } else if (slots.length === 0) {
         wantsFiles = ball !== null && !busy
       } else {
-        setOpen(ball)
+        setOpen(ball !== null && slots[ball] ? ball : null) // Plain balls wait for photos still being added.
       }
     }
 

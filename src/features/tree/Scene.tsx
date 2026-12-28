@@ -3,9 +3,9 @@ import { Fragment, useEffect, useRef } from 'react'
 import { type Group, MathUtils, PMREMGenerator } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { readToken } from '@/tokens/readToken'
-import { useOrnaments } from '@/features/ornaments/store'
+import { ballCount, useOrnaments } from '@/features/ornaments/store'
 import { treeWidth } from './ballLayout'
-import { Balls, PLAIN_BALLS } from './Balls'
+import { Balls } from './Balls'
 import { fitCamera } from './fitCamera'
 import { Garland } from './Garland'
 import { Snow } from './Snow'
@@ -19,7 +19,7 @@ import { GLOW_AT, GLOW_FADE, vanishClock } from './vanish'
 
 export function Scene({ treeStyle }: { treeStyle: TreeStyleValue }) {
   const tree = useRef<Group>(null)
-  const count = useOrnaments((state) => state.slots.length) || PLAIN_BALLS
+  const count = useOrnaments(ballCount)
   const width = useRef(treeWidth(count))
   const style: TreeStyle = treeStyles.find(({ value }) => value === treeStyle) ?? treeStyles[0]
   useReflections()

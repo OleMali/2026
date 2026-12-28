@@ -1,9 +1,11 @@
+import { isAppleTouch } from '@/lib/isAppleTouch'
 import { takeTurns } from '@/lib/takeTurns'
 import type { Media } from './slots'
 
 const MAX_EDGE = 1400 // Leaves about 1024 for the short side, which is what a ball shows when you zoom in.
 
-const oneOfFew = takeTurns(4)
+/** One at a time on phones. They close a page that uses too much memory. */
+const oneOfFew = takeTurns(isAppleTouch() ? 1 : 4)
 
 /** Decodes up front, so a file the browser can't show fails here and not on the tree. */
 export async function prepareMedia(file: File): Promise<Media> {
@@ -17,26 +19,39 @@ export async function prepareMedia(file: File): Promise<Media> {
 }
 
 async function shrinkImage(file: File): Promise<Blob> {
+  const canvas = document.createElement('canvas')
+  await drawSmaller(file, canvas)
+  try {
+    return await encode(canvas)
+  } finally {
+    canvas.width = canvas.height = 0 // Safari keeps the memory much longer otherwise.
+  }
+}
+
+async function drawSmaller(file: File, canvas: HTMLCanvasElement) {
   const image = await openImage(file)
   const scale = Math.min(1, MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight))
-  const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
   canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
   const context = canvas.getContext('2d')!
   context.imageSmoothingQuality = 'high'
   context.drawImage(image, 0, 0, canvas.width, canvas.height)
-
-  const encode = (type: string) =>
-    new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Encoding failed'))), type, 0.9),
-    )
-  if (makesWebp()) return encode('image/webp')
+  image.src = '' // The same: an opened photo takes a hundred megabytes.
+  if (makesWebp()) return
   // JPEG can't be see-through. Without this, those parts turn black.
   context.globalCompositeOperation = 'destination-over'
   context.fillStyle = 'white'
   context.fillRect(0, 0, canvas.width, canvas.height)
-  return encode('image/jpeg')
 }
+
+const encode = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('Encoding failed'))),
+      makesWebp() ? 'image/webp' : 'image/jpeg',
+      0.9,
+    ),
+  )
 
 /** Safari can't. It makes a PNG instead, which is slow and eight times bigger than a JPEG. */
 let webp: boolean | undefined

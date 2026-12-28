@@ -1,4 +1,3 @@
-import { get, set as save } from 'idb-keyval'
 import { create } from 'zustand'
 import { ballRadius } from '@/features/tree/ballLayout'
 import { layerAt, type Place } from '@/features/tree/hang'
@@ -7,11 +6,12 @@ import { cannotOpen } from './cannotOpen'
 import { releaseMediaUrl } from './mediaUrl'
 import { prepareMedia } from './prepareMedia'
 import { addMedia, insertSlot, MAX_BALLS, removeSlot, replaceMedia, swapSlots, type Media, type Slots } from './slots'
+import { loadTree, saveTree } from './storage'
 
-// The app's first name. Changing it would empty everyone's tree.
-const STORAGE_KEY = 'my-2026:slots'
 const NOTHING: Slots = []
-/** Milliseconds between two groups of new photos. The tree rearranges for each group, so not for every photo. */
+/** Plain balls, so an empty tree still looks like Christmas. The first photo replaces them. */
+const PLAIN_BALLS = 14
+/** Milliseconds between two groups of new photos. Redrawing and saving the tree for every single one would slow them down. */
 const GROUP_EVERY = 1000
 
 interface OrnamentsState {
@@ -34,6 +34,8 @@ interface OrnamentsState {
   /** The last thing that went wrong, in a few words. '' once its message is gone. */
   notice: string
   busy: boolean
+  /** Balls the tree makes room for while photos are being added, so the others don't move for each new one. */
+  expected: number
   /** Photos and videos added so far in this upload. 0 once its message is gone. */
   uploaded: number
   /** The square that opens your photos is showing. */
@@ -99,6 +101,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   deleted: 0,
   notice: '',
   busy: false,
+  expected: 0,
   uploaded: 0,
   picking: false,
 
@@ -106,7 +109,8 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     if (!files.length) return
     if (get().vanishing) get().removeAll() // Or the new ones would disappear with the old.
     const room = MAX_BALLS - get().slots.length
-    set({ busy: true, notice: '', uploaded: 0, allSelected: false })
+    const expected = Math.min(MAX_BALLS, get().slots.length + files.length)
+    set({ busy: true, expected, notice: '', uploaded: 0, allSelected: false })
     const jobs = files.map(async (file) => {
       const media = await prepareMedia(file).catch(() => null)
       if (media) set({ uploaded: Math.min(get().uploaded + 1, room) })
@@ -138,7 +142,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     const notices: string[] = []
     if (unreadable.length) notices.push(cannotOpen(unreadable))
     if (notAdded) notices.push(`The tree is full, ${notAdded} not added`)
-    set({ busy: false, notice: notices.join('. ') })
+    set({ busy: false, expected: 0, notice: notices.join('. ') || get().notice })
   },
 
   replace: async (slot, file) => {
@@ -203,7 +207,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     const move = (slots: Slots, to: Place | undefined) =>
       slots.map((item) => (item.id === media.id ? { ...item, place: to } : item))
     const others = get().slots.flatMap((item) => (item.place && item.id !== media.id ? [item.place] : []))
-    const layer = layerAt(place, others, ballRadius(get().slots.length))
+    const layer = layerAt(place, others, ballRadius(ballCount(get())))
     set({ slots: move(get().slots, { ...place, layer }), deleted: 0, notice: '' })
     undos.push((slots) => move(slots, media.place))
   },
@@ -236,33 +240,34 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
   setPicking: (picking) => set({ picking }),
 }))
 
+/** How many balls hang on the tree. Those without a photo are plain. */
+export const ballCount = ({ slots, expected }: OrnamentsState) => Math.max(slots.length, expected) || PLAIN_BALLS
+
 /** Restores the last tree, then keeps saving it. Everything stays in this browser. */
 export async function persistOrnaments() {
   try {
-    const saved = await get<(Media | null)[]>(STORAGE_KEY)
-    if (saved) {
-      // Older versions had a fixed number of balls and saved the empty ones as null.
-      const restored = saved.filter((media) => media !== null)
-      // Anything added while storage was loading comes after.
-      useOrnaments.setState(({ slots }) => ({ slots: addMedia(restored, [...slots]).slots }))
-    }
+    const restored = await loadTree()
+    // Anything added while storage was loading comes after.
+    if (restored) useOrnaments.setState(({ slots }) => ({ slots: addMedia(restored, [...slots]).slots }))
   } catch {
     return // Storage is blocked (private mode). The tree still works, it just won't be remembered.
   }
 
-  const persist = (slots: Slots) =>
-    save(STORAGE_KEY, slots).catch(() =>
-      useOrnaments.setState({ notice: "Storage is full. New photos won't be saved" }),
-    )
-  let stored: Slots | undefined
   // Someone who deletes everything and closes the page right away finds an empty tree next time.
   const kept = ({ slots, vanishing }: OrnamentsState) => (vanishing ? NOTHING : slots)
-  const keepUp = (state: OrnamentsState) => {
-    // Each save writes the whole tree, so new photos are saved once, after the last one.
-    if (state.busy || kept(state) === stored) return
-    stored = kept(state)
-    void persist(stored)
+  let stored: Slots | undefined
+  let saving = false
+  const keepUp = async () => {
+    if (saving) return // It continues with the latest tree when this save is done.
+    saving = true
+    for (let next = kept(useOrnaments.getState()); next !== stored; next = kept(useOrnaments.getState())) {
+      stored = next
+      await saveTree(next).catch(() =>
+        useOrnaments.setState({ notice: "Storage is full. New photos won't be saved" }),
+      )
+    }
+    saving = false
   }
-  keepUp(useOrnaments.getState())
-  useOrnaments.subscribe(keepUp)
+  void keepUp()
+  useOrnaments.subscribe(() => void keepUp())
 }

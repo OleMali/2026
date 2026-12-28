@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo } from 'react'
-import { useOrnaments } from '@/features/ornaments/store'
+import { ballCount, useOrnaments } from '@/features/ornaments/store'
 import { Ball } from './Ball'
 import { ballLayout, ballRadius } from './ballLayout'
 import { BALL_RADIUS } from './envelope'
@@ -8,12 +8,9 @@ import { hangAt } from './hang'
 import { stage } from './stage'
 import type { TreeStyle } from './styles'
 
-/** Plain balls, so an empty tree still looks like Christmas. The first photo replaces them. */
-export const PLAIN_BALLS = 14
-
 export function Balls({ treeStyle }: { treeStyle: TreeStyle }) {
   const slots = useOrnaments((state) => state.slots)
-  const count = slots.length || PLAIN_BALLS
+  const count = useOrnaments(ballCount)
   const layout = useMemo(() => ballLayout(count), [count])
 
   useLayoutEffect(() => {

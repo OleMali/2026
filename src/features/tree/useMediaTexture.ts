@@ -1,3 +1,4 @@
+import { useThree } from '@react-three/fiber'
 import { useEffect, useState } from 'react'
 import { CanvasTexture, SRGBColorSpace, type Texture, VideoTexture } from 'three'
 import { mediaUrl } from '@/features/ornaments/mediaUrl'
@@ -25,10 +26,23 @@ async function drawPhoto(blob: Blob, largest: number) {
   return canvas
 }
 
+/** Goes up when the browser took the graphics memory away and gave it back empty, like after a long time in the background. */
+function useRestored() {
+  const canvas = useThree((state) => state.gl.domElement)
+  const [times, setTimes] = useState(0)
+  useEffect(() => {
+    const onRestored = () => setTimes((before) => before + 1)
+    canvas.addEventListener('webglcontextrestored', onRestored)
+    return () => canvas.removeEventListener('webglcontextrestored', onRestored)
+  }, [canvas])
+  return times
+}
+
 /** The photo or video as a texture, cropped to a centered square. `small` saves memory; a video ignores it. */
 export function useMediaTexture(media: Media | null, small: boolean): Texture | null {
   const [texture, setTexture] = useState<Texture | null>(null)
   const smaller = small && media?.kind === 'image'
+  const restored = useRestored()
 
   useEffect(() => {
     if (!media) return
@@ -58,7 +72,13 @@ export function useMediaTexture(media: Media | null, small: boolean): Texture | 
       void oneOfFew(async () => {
         if (cancelled) return
         const canvas = await drawPhoto(media.blob, size)
-        if (!cancelled) show(new CanvasTexture(canvas))
+        if (cancelled) return
+        const next = new CanvasTexture(canvas)
+        // The graphics card has its own copy now. A hundred of these would be too much for a phone.
+        next.onUpdate = () => {
+          canvas.width = canvas.height = 0
+        }
+        show(next)
       })
     }
 
@@ -72,7 +92,7 @@ export function useMediaTexture(media: Media | null, small: boolean): Texture | 
     }
     // By id: a new title on the same photo must not load it again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [media?.id, smaller])
+  }, [media?.id, smaller, restored])
 
   // The old size stays until the new one is on the ball, so nothing flashes.
   useEffect(() => () => texture?.dispose(), [texture])
