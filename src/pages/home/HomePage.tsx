@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Credit } from '@/components/Credit'
 import { Glass } from '@/components/Glass'
 import { SegmentedControl } from '@/components/SegmentedControl'
+import { askAgain, track as count, useAnalytics } from '@/features/analytics/analytics'
+import { CookieBanner } from '@/features/analytics/CookieBanner'
 import { ExportButtons } from '@/features/export/ExportButtons'
 import { MusicButton } from '@/features/music/MusicButton'
 import { MusicPanel } from '@/features/music/MusicPanel'
@@ -32,6 +34,7 @@ export function HomePage() {
   const { treeStyle, track, setTreeStyle, setTrack } = usePreferences()
   const { titleLayout } = treeStyles.find(({ value }) => value === treeStyle)!
   const isOpen = useOrnaments((state) => state.open !== null)
+  const canChangeCookies = useAnalytics(({ enabled, answer }) => enabled && answer !== null)
   const [musicOpen, setMusicOpen] = useState(false)
   const closeMusic = useCallback(() => setMusicOpen(false), [])
   const toggleMusic = () => {
@@ -85,14 +88,30 @@ export function HomePage() {
       {/* Always in the colors of Foil, so it stays the same when the tree changes. */}
       <Glass role="group" aria-label="Tree options" data-theme="foil" className={styles.toolbar}>
         <AddMediaButton />
-        <SegmentedControl label="Tree style" options={treeOptions} value={treeStyle} onChange={setTreeStyle} />
+        <SegmentedControl
+          label="Tree style"
+          options={treeOptions}
+          value={treeStyle}
+          onChange={(next) => {
+            setTreeStyle(next)
+            count('pick_style', { style: next })
+          }}
+        />
         <MusicButton open={musicOpen} onClick={toggleMusic} />
         <ExportButtons title={content.videoTitle} site={`${content.title} ${content.subtitle}`} />
         <UndoButton />
       </Glass>
 
       <StartOver />
-      <Credit lines={content.credit.lines} href={content.credit.url} className={styles.credit} />
+      <div className={styles.corner}>
+        <Credit lines={content.credit.lines} href={content.credit.url} className={styles.credit} />
+        {canChangeCookies && (
+          <button type="button" className={styles.cookies} onClick={askAgain}>
+            {content.cookies.change}
+          </button>
+        )}
+      </div>
+      <CookieBanner text={content.cookies.text} details={content.cookies.details} />
     </main>
   )
 }

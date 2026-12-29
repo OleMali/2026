@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { useEffect, useState } from 'react'
+import { track } from '@/features/analytics/analytics'
 import { FOV } from './fitCamera'
 import { Scene } from './Scene'
 import { fastRatio, sharpRatio } from './sharpness'
@@ -27,7 +28,14 @@ export function TreeCanvas({ treeStyle }: { treeStyle: TreeStyleValue }) {
       fallback={<p>This page needs WebGL.</p>}
     >
       <Scene treeStyle={treeStyle} />
-      {!slow && <SpeedCheck onSlow={() => setSlow(true)} />}
+      {!slow && (
+        <SpeedCheck
+          onSlow={() => {
+            setSlow(true)
+            track('slow_tree')
+          }}
+        />
+      )}
     </Canvas>
   )
 }

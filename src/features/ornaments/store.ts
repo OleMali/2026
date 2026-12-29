@@ -1,8 +1,9 @@
 import { create } from 'zustand'
+import { track } from '@/features/analytics/analytics'
 import { ballRadius } from '@/features/tree/ballLayout'
 import { layerAt, type Place } from '@/features/tree/hang'
 import { GONE_AT } from '@/features/tree/vanishTiming'
-import { cannotOpen } from './cannotOpen'
+import { cannotOpen, formatOf } from './cannotOpen'
 import { releaseMediaUrl } from './mediaUrl'
 import { prepareMedia } from './prepareMedia'
 import { addMedia, insertSlot, MAX_BALLS, removeSlot, replaceMedia, swapSlots, type Media, type Slots } from './slots'
@@ -124,6 +125,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     const unreadable: string[] = []
     let ready: Media[] = []
     let notAdded = 0
+    const added = { image: 0, video: 0 }
     let hungAt = -Infinity
     const hangReady = () => {
       if (!ready.length) return
@@ -137,15 +139,27 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     }
     for (const [i, job] of jobs.entries()) {
       const media = await job
-      if (media) ready.push(media)
-      else unreadable.push(files[i]!.name)
+      if (media) {
+        ready.push(media)
+        added[media.kind]++
+      } else unreadable.push(files[i]!.name)
       if (performance.now() - hungAt >= GROUP_EVERY) hangReady()
     }
     hangReady()
 
     const notices: string[] = []
-    if (unreadable.length) notices.push(cannotOpen(unreadable))
-    if (notAdded) notices.push(`The tree is full, ${notAdded} not added`)
+    if (unreadable.length) {
+      notices.push(cannotOpen(unreadable))
+      track('add_failed', { files: unreadable.length, format: formatOf(unreadable[0]!) })
+    }
+    if (notAdded) {
+      notices.push(`The tree is full, ${notAdded} not added`)
+      track('tree_full', { files: notAdded })
+    }
+    const memories = added.image + added.video - notAdded
+    if (memories > 0) {
+      track('add_memories', { memories, photos: added.image, videos: added.video, on_tree: get().slots.length })
+    }
     set({ busy: false, expected: 0, arriving: null, notice: notices.join('. ') || get().notice })
   },
 
@@ -160,6 +174,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
       undos.push((slots) => replaceMedia(slots, next.id, old))
     } catch {
       set({ notice: cannotOpen([file.name]) })
+      track('add_failed', { files: 1, format: formatOf(file.name) })
     } finally {
       set({ busy: false })
     }
@@ -180,6 +195,7 @@ export const useOrnaments = create<OrnamentsState>((set, get) => ({
     if (all.length === 0) return
     all.forEach(releaseMediaUrl)
     clearTimeout(vanishTimer)
+    track('delete_all', { memories: all.length })
     set({ slots: [], ...atRest, vanishing: false, deleted: get().deleted + 1 })
     undos.push((slots) => (all.length + slots.length > MAX_BALLS ? null : [...all, ...slots]))
   },

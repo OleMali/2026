@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '@/components/Icon'
+import { track } from '@/features/analytics/analytics'
 import { downloadBlob } from '@/lib/downloadBlob'
 import { canShareFile, shareFile } from '@/lib/shareFile'
 import { type Channel, embedCode, pageUrl, postLinks, signature } from './shareLinks'
@@ -45,6 +46,7 @@ export function ShareOptions({ title, site, filming, file }: ShareOptionsProps) 
     try {
       await navigator.clipboard.writeText(what === 'link' ? url : embedCode(title, site, url))
       setCopied(what)
+      track('share', { method: what })
       setStatus(what === 'link' ? 'Link copied' : 'Embed code copied')
     } catch {
       setStatus("This browser didn't allow copying")
@@ -60,10 +62,13 @@ export function ShareOptions({ title, site, filming, file }: ShareOptionsProps) 
     // Some apps drop the text that comes with a video, so it can be pasted too. Not awaited: sharing has to start within the press.
     const copying = navigator.clipboard?.writeText(text).then(() => true, () => false)
     if (file && isPhone() && canShareFile(file)) {
-      if ((await shareFile(file, text)) && (await copying)) setStatus("Text missing? It's copied, just paste it")
+      if (!(await shareFile(file, text))) return
+      track('share', { method: channel })
+      if (await copying) setStatus("Text missing? It's copied, just paste it")
       return
     }
     if (file) downloadBlob(file, file.name)
+    track('share', { method: channel })
     window.open(postLinks(text)[channel], '_blank', 'noopener')
     if (file) setStatus(channel === 'instagram' ? 'Video saved. Add it and paste the text' : 'Video saved. Add it to your post')
   }

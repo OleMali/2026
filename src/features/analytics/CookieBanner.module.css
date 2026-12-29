@@ -1,0 +1,38 @@
+/* The bottom right corner. The square for photos and the music have the left one. */
+.banner {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--space-4) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  gap: var(--space-3);
+  width: min(19rem, calc(100vw - var(--space-8)));
+  padding: var(--space-4);
+  border-radius: var(--space-6);
+  color: var(--fg);
+  font-size: var(--text-sm);
+}
+
+.banner a {
+  color: inherit;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+/* No room beside the toolbar, so it goes above. */
+@media (max-width: 62rem) and (min-height: 30.01rem) {
+  .banner {
+    bottom: calc(var(--space-4) * 2 + var(--space-2) * 2 + var(--control-size) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 30rem) {
+  .banner {
+    width: auto;
+    left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  }
+}

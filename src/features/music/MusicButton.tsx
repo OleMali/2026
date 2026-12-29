@@ -1,4 +1,5 @@
 import { IconButton } from '@/components/IconButton'
+import { track } from '@/features/analytics/analytics'
 import styles from './MusicButton.module.css'
 import { MUSIC_PANEL_ID } from './MusicPanel'
 import { player, usePlayer } from './player'
@@ -25,6 +26,7 @@ export function MusicButton({ open, onClick }: MusicButtonProps) {
       aria-expanded={open}
       aria-controls={MUSIC_PANEL_ID}
       onClick={() => {
+        track(playing ? 'stop_music' : 'play_music')
         if (playing) player.stop()
         else player.restart()
         onClick()

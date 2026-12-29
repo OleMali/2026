@@ -55,7 +55,7 @@
 }
 
 /* Zoomed in, they would lie on top of people's photos. */
-:global(html[data-zoomed]) :is(.title, .subtitle, .credit) {
+:global(html[data-zoomed]) :is(.title, .subtitle, .corner) {
   opacity: 0;
   pointer-events: none;
 }
@@ -98,11 +98,24 @@
 }
 
 /* Out of the flow, so it never moves the tree. */
-.credit {
+.corner {
   position: absolute;
   z-index: 1;
   top: calc(var(--space-4) + env(safe-area-inset-top, 0px));
   left: calc(var(--space-4) + env(safe-area-inset-left, 0px));
+  display: grid;
+  justify-items: start;
+  transition: opacity var(--duration-popover) var(--ease-out);
+}
+
+/* Lets people change their answer. */
+.cookies {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  cursor: pointer;
 }
 
 /* Phones: the star right under the subtitle, and the tree almost as wide as the screen. */
@@ -114,9 +127,12 @@
   }
 
   /* Small enough to fit next to the title. */
-  .credit {
+  .corner {
     top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
     left: calc(var(--space-1) + env(safe-area-inset-left, 0px));
+  }
+
+  .credit {
     font-size: var(--text-sm);
   }
 }
@@ -195,9 +211,12 @@
   }
 
   /* The toolbar has the corner. */
-  .credit {
+  .corner {
     top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
     left: calc(var(--beside-toolbar) - var(--space-2));
+  }
+
+  .credit {
     font-size: var(--text-md);
   }
 }

@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/Button'
 import { TextField } from '@/components/TextField'
+import { track } from '@/features/analytics/analytics'
 import { AddSong } from './AddSong'
 import styles from './MusicPanel.module.css'
 import { parseSpotifyLink } from './parseSpotifyLink'
@@ -91,13 +92,17 @@ export function MusicPanel({ uri, open, onClose, onChange }: MusicPanelProps) {
           event.preventDefault()
           const form = event.currentTarget
           const next = parseSpotifyLink(String(new FormData(form).get('link')))
-          if (!next) return setError('Paste a link that starts with open.spotify.com')
+          if (!next) {
+            track('music_failed', { source: 'spotify link' })
+            return setError('Paste a link that starts with open.spotify.com')
+          }
           setError('')
           if (song) {
             player.playNext()
             setSong(null)
           }
           onChange(next)
+          track('choose_music', { source: 'spotify link' })
           form.reset()
           onClose()
         }}

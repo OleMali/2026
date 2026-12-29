@@ -3,7 +3,8 @@ import { hangAt, layerAt, placeUnder } from '@/features/tree/hang'
 import { covers, unzoom, viewFor, WHOLE, zoomAt } from '@/features/tree/zoomView'
 import { sharpRatio } from '@/features/tree/sharpness'
 import { describe, expect, it, vi } from 'vitest'
-import { cannotOpen } from '@/features/ornaments/cannotOpen'
+import { addTap, type Tap } from '@/features/analytics/trouble'
+import { cannotOpen, formatOf } from '@/features/ornaments/cannotOpen'
 import { player, usePlayer } from '@/features/music/player'
 import { parseSpotifyLink } from '@/features/music/parseSpotifyLink'
 import {
@@ -340,6 +341,21 @@ describe('takeTurns', () => {
   })
 })
 
+describe('analytics', () => {
+  it('notices impatient taps on one spot, not slow ones or a drag across the page', () => {
+    const count = (taps: Tap[]) => taps.reduce(addTap, [] as Tap[]).length
+    expect(count([0, 200, 400, 600].map((at) => ({ x: 100, y: 100, at })))).toBe(4)
+    expect(count([0, 1600, 3200, 4800].map((at) => ({ x: 100, y: 100, at })))).toBe(1)
+    expect(count([0, 200, 400, 600].map((at) => ({ x: at, y: 100, at })))).toBe(1)
+  })
+
+  it("never passes on someone's own words from a file name", () => {
+    expect(formatOf('IMG_1.heic')).toBe('HEIC')
+    expect(formatOf('trip.with_sasha')).toBe('other')
+    expect(formatOf('photo')).toBe('other')
+  })
+})
+
 describe('saveVideo', () => {
   it.each([
     ['Chrome on an iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) CriOS/140.0', 5, true],
@@ -352,7 +368,7 @@ describe('saveVideo', () => {
     vi.stubGlobal('navigator', { userAgent, maxTouchPoints, share, canShare: () => true })
     vi.stubGlobal('document', { createElement: () => link })
     const file = new File([], '2026.mp4')
-    await saveVideo(file)
+    expect(await saveVideo(file)).toBe(true)
     expect(share.mock.calls).toEqual(opensSheet ? [[{ files: [file] }]] : [])
     expect(link.click).toHaveBeenCalledTimes(opensSheet ? 0 : 1)
     vi.unstubAllGlobals()

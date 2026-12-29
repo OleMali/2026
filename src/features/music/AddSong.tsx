@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Button, type ButtonProps } from '@/components/Button'
+import { track } from '@/features/analytics/analytics'
 import styles from './AddSong.module.css'
 import { player } from './player'
 import { openSong, setSong } from './song'
@@ -26,9 +27,11 @@ export function AddSong({ note, size, disabled = false, onAdded }: AddSongProps)
       const song = await openSong(file)
       player.playNext()
       setSong(song)
+      track('choose_music', { source: 'own file' })
       onAdded?.()
     } catch (reason) {
       setError((reason as Error).message)
+      track('music_failed', { source: 'own file' })
     } finally {
       setOpening(false)
     }

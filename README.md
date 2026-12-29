@@ -74,6 +74,7 @@ src/
     ornaments/        Photos: adding, storing, swapping, deleting
     music/            Spotify player, link parsing, and your own song
     export/           The MP4: preview, share, and download
+    analytics/        The cookie question, and what is counted after a yes
   pages/              Puts features together. One folder per HTML page.
   assets/             icons/, logo/, illustrations/
   lib/                Small helpers with no opinion
@@ -138,7 +139,22 @@ npm run thumbnail -- foil.png kilim.png pixel.png geometric.png
 - **Spotify decides how much you hear.** Without being logged in to Spotify, you usually get a preview.
 - **The glass bends light in Chrome and Edge.** Safari and Firefox can't do that yet, so they get a blur.
 - **HEIC photos open in Safari.** Most other browsers can't read them, and the app tells you when that happens.
-- **Spotify is the only third party.** Its player loads with the page and may set cookies.
+- **Spotify loads with the page.** Its player may set its own cookies.
+- **Google Analytics loads only if you accept it.** See [what is counted](#what-is-counted).
+
+## What is counted
+
+The site asks first. If you decline, or don't answer, Google Analytics never loads. You can change your answer with Cookies at the top left.
+
+If you accept, it counts:
+
+- **Visits.** New and returning visitors, their country, device, and browser, and the site they came from.
+- **What people do.** Opening the gallery, how many photos and videos were added, picking a style, changing the music, making, saving, and sharing a video, and deleting everything.
+- **Where people get stuck.** Files that don't open, videos that fail or are cancelled, a slow tree, errors, and many quick taps on one spot.
+
+It never gets your photos, videos, titles, file names, or songs. Ads features are off.
+
+Your own copy counts nothing until you put your Google Analytics ID and your address in `analytics` in `src/pages/home/content.ts`.
 
 ## Scripts
 

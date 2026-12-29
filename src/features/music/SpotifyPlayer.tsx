@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { track } from '@/features/analytics/analytics'
 import { player } from './player'
 import { loadSpotifyApi, type SpotifyController } from './spotifyApi'
 import styles from './SpotifyPlayer.module.css'
@@ -57,7 +58,11 @@ export function SpotifyPlayer({ uri }: SpotifyPlayerProps) {
           })
         })
       })
-      .catch(() => !cancelled && setFailed(true))
+      .catch(() => {
+        if (cancelled) return
+        setFailed(true)
+        track('music_failed', { source: 'spotify player' })
+      })
 
     return () => {
       cancelled = true

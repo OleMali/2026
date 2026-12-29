@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/Button'
 import { Dialog } from '@/components/Dialog'
 import { IconButton } from '@/components/IconButton'
+import { track } from '@/features/analytics/analytics'
 import { decodeSong } from '@/features/music/decodeSong'
 import { useSong } from '@/features/music/song'
 import { useOrnaments } from '@/features/ornaments/store'
@@ -31,7 +32,9 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url])
   useEffect(() => () => job.current?.abort(), [])
 
-  const film = async () => {
+  const film = async (purpose: 'share' | 'download') => {
+    const startedAt = performance.now()
+    track('start_video', { purpose, memories: useOrnaments.getState().slots.length })
     useOrnaments.getState().setOpen(null)
     const { signal } = (job.current = new AbortController())
     setProgress(0)
@@ -47,21 +50,30 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
       signal.throwIfAborted()
       const blob = await stage.record({ title, sound, signal, onProgress: setProgress })
       if (signal.aborted) return
+      track('video_ready', { purpose, seconds: Math.round((performance.now() - startedAt) / 1000), own_song: sound !== null })
       const file = new File([blob], '2026.mp4', { type: blob.type })
       setClip({ status: 'ready', file, url: URL.createObjectURL(file), sound: sound !== null })
     } catch (error) {
       if (signal.aborted) return
       console.error(error)
+      track('video_failed', { purpose, reason: error instanceof Error ? error.name : 'unknown' })
       setClip({ status: 'failed' })
     }
   }
 
+  const purpose = sharing ? 'share' : 'download'
+
   const close = () => {
+    if (clip?.status === 'filming') track('cancel_video', { purpose, percent: Math.round(progress * 100) })
     job.current?.abort()
     setClip(null)
   }
 
   const file = clip?.status === 'ready' ? clip.file : null
+
+  const save = async (file: File) => {
+    if (await saveVideo(file)) track('download_video', { memories: useOrnaments.getState().slots.length })
+  }
 
   return (
     <>
@@ -71,7 +83,7 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
         variant="ghost"
         onClick={() => {
           setSharing(true)
-          void film()
+          void film('share')
         }}
       />
       <IconButton
@@ -79,7 +91,7 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
         label="Download"
         onClick={() => {
           setSharing(false)
-          void film()
+          void film('download')
         }}
       />
       <Dialog title={sharing ? 'Share' : 'Preview'} open={clip !== null} onClose={close}>
@@ -99,7 +111,7 @@ export function ExportButtons({ title, site }: ExportButtonsProps) {
         {sharing ? (
           <ShareOptions title={title} site={site} filming={clip?.status === 'filming'} file={file} />
         ) : (
-          <Button variant="primary" size="large" disabled={!file} onClick={() => file && void saveVideo(file)}>
+          <Button variant="primary" size="large" disabled={!file} onClick={() => file && void save(file)}>
             Save MP4
           </Button>
         )}
