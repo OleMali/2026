@@ -3,7 +3,7 @@
 }
 
 /* Paused, not removed: the record stops where it is and carries on from there. */
-.record[data-playing] svg {
+.record[data-on] svg {
   animation-play-state: running;
 }
 

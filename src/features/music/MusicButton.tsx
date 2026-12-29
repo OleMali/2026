@@ -9,18 +9,19 @@ export interface MusicButtonProps {
 }
 
 /**
- * A record that spins while music plays. Pressing it stops the music, pressing it again starts the
- * song over. It also shows and hides the music panel.
+ * A record that spins while music is on, which it is from the start. Pressing it stops the music, pressing
+ * it again starts the song over. If the browser is still waiting for a first tap, the press starts the song.
+ * It also shows and hides the music panel.
  */
 export function MusicButton({ open, onClick }: MusicButtonProps) {
-  const playing = usePlayer((state) => state.playing)
+  const { on, playing } = usePlayer()
   return (
     <IconButton
       icon="vinyl-record"
       label={playing ? 'Stop music' : 'Play music'}
       variant="ghost"
       className={styles.record}
-      data-playing={playing || undefined}
+      data-on={on || undefined}
       aria-expanded={open}
       aria-controls={MUSIC_PANEL_ID}
       onClick={() => {
